@@ -1,0 +1,18 @@
+node_modules/
+out/
+dist/
+*.log
+.DS_Store
+build/icon.iconset/
+
+# Never commit secrets or local config
+.env
+.env.*
+.npmrc
+*.pem
+*.key
+*.p12
+*.cer
+*.mobileprovision
+*.provisionprofile
+.claude/settings.local.json
