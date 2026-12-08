@@ -57,3 +57,7 @@ Audited the 47 files a push would include, plus the commit metadata. No API keys
 ## #12 Publish on GitHub (done, 2026-12-07)
 
 Published the repository on GitHub with an MIT `LICENSE`. Retook the README screenshots first, from a fresh profile in background mode (so no terminal shows an account or folders) with explicitly chosen models. There is no `.dmg` release yet: the app is ad-hoc signed and not notarised, so other Macs would block it until the user allows it in System Settings.
+
+## #13 Alpha release (done, 2026-12-07)
+
+Publish a downloadable build as a GitHub pre-release, `v0.1.0-alpha.1`: an ad-hoc signed `.dmg` for Apple Silicon, with steps for getting past Gatekeeper in the README and the release notes. The app now leaves out node-pty's Windows binaries (58 MB), which a Mac never loads.

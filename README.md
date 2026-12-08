@@ -26,6 +26,14 @@ The agents are the official command-line tools running on your Mac with your own
 | Kimi Code | `kimi` | verified in terminals (its subscription is for interactive use). Install with `npm install -g @moonshot-ai/kimi-code`, then sign in with `kimi login` |
 | Gemini | `gemini` | beta, background mode only, unverified. Google ended personal-account sign-in to Gemini CLI in June 2026, so it needs an API key or work licence |
 
+## Download
+
+An early alpha for Apple Silicon Macs is on the [Releases](https://github.com/TianyuDu/consensus/releases) page. Open the `.dmg` and drag Consensus to Applications.
+
+The app isn't notarised by Apple yet, so macOS blocks it the first time. Try to open it once, then go to **System Settings → Privacy & Security** and click **Open Anyway**. If macOS instead says the app is damaged, run `xattr -dr com.apple.quarantine /Applications/Consensus.app` in Terminal.
+
+On an Intel Mac, build it from source (below).
+
 ## Run it
 
 ```bash
@@ -40,7 +48,7 @@ npm run package      # → dist/mac-arm64/Consensus.app  (drag it to /Applicatio
 npm run dist         # → dist/Consensus-<version>-arm64.dmg
 ```
 
-The build is ad-hoc signed, so it runs on your own Mac. Distributing it to others needs a Developer ID certificate and notarisation (`mac.identity` in `electron-builder.yml`).
+The build is ad-hoc signed, so other Macs block its first launch (see Download). A Developer ID certificate and notarisation (`mac.identity` in `electron-builder.yml`) would remove that step.
 
 ## Setting up a panel
 

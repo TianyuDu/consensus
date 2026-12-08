@@ -7,6 +7,10 @@ directories:
 files:
   - out/**/*
   - package.json
+  # node-pty's Windows binaries (prebuilt pty, winpty, ConPTY) are never loaded on a Mac.
+  - '!node_modules/node-pty/prebuilds/win32-*/**'
+  - '!node_modules/node-pty/deps/**'
+  - '!node_modules/node-pty/third_party/**'
 asar: true
 # node-pty is a native module: its .node binary and spawn-helper must be real
 # files on disk (spawn-helper is executed). Its prebuilt N-API binaries already
@@ -19,7 +23,8 @@ mac:
   icon: build/icon.icns
   target:
     - dmg
-  # Ad-hoc signature: runs on this Mac. Use a Developer ID identity to distribute.
+  # Ad-hoc signature: other Macs block the first launch until the user allows
+  # it. A Developer ID identity plus notarisation removes that step.
   identity: '-'
   hardenedRuntime: false
   extendInfo:
