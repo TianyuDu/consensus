@@ -2835,3 +2835,51 @@ table.matrix {
   gap: 12px 16px;
   align-items: end;
 }
+
+/* ------------------------------------------------------------ minimal view
+   A toolbar switch (⇧⌘M). What sits at the right of each header (status words,
+   timers, labels, switches, buttons) steps back until the pointer or the keyboard
+   reaches that header (keyboard focus or an open picker holds it open; a mouse
+   click alone does not). Whatever needs the owner stays in sight: a waiting agent,
+   a failure. */
+
+/* The window's toolbar keeps only the switch itself. */
+.app.minimal .toolbar-actions:not(:hover):not(:has(:focus-visible, select:focus)) > :not(.minimal-toggle) {
+  display: none;
+}
+
+/* Pane and administrator headers keep the name, and the state as its icon alone. */
+.app.minimal .pane-head:not(:hover):not(:has(:focus-visible, select:focus)) > :is(.panelist-tag, .timer, .view-toggle, .icon-btn:not(.pane-collapse)),
+.app.minimal .admin-head:not(:hover):not(:has(:focus-visible, select:focus)) > :is(.timer, .rerun, .btn, .icon-btn) {
+  display: none;
+}
+
+.app.minimal :is(.pane-head, .admin-head):not(:hover):not(:has(:focus-visible, select:focus)) > :is(.pill-done, .pill-running, .pill-queued, .pill-stopped) {
+  gap: 0;
+  padding: 0 2px;
+  background: none;
+  font-size: 0;
+}
+
+.app.minimal :is(.pane-head, .admin-head) > :is(.panelist-tag, .timer, .view-toggle, .rerun, .btn, .icon-btn:not(.pane-collapse)),
+.app.minimal .toolbar-actions > :not(.minimal-toggle) {
+  animation: step-in 0.15s ease;
+}
+
+@keyframes step-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Buttons beside a section's title fade out but keep their place, so nothing moves. */
+.app.minimal .section-head > .btn,
+.app.minimal .matrix-toolbar > :not(.legend):not(.spacer) {
+  transition: opacity 0.15s;
+}
+
+.app.minimal .section-head:not(:hover):not(:has(:focus-visible, select:focus)) > .btn,
+.app.minimal :is(.matrix-wrap, .est-wrap):not(:hover):not(:has(:focus-visible, select:focus)) .matrix-toolbar > :not(.legend):not(.spacer) {
+  opacity: 0;
+  pointer-events: none;
+}

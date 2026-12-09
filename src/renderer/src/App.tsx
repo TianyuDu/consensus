@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { PanelLeft, RotateCcw, Settings as SettingsIcon, Trash } from 'lucide-react'
+import { Eye, EyeOff, PanelLeft, RotateCcw, Settings as SettingsIcon, Trash } from 'lucide-react'
 import { runStatus, type AgentInfo, type AgentQuota, type Run, type RunSummary, type Settings, type StartRunInput } from '../../shared/types'
 import { Composer } from './components/Composer'
 import { RunView } from './components/RunView'
@@ -9,6 +9,8 @@ import { api, errorMessage } from './lib'
 
 /** Whether the sidebar is hidden, remembered on this Mac. */
 const SIDEBAR_KEY = 'consensus.sidebar.hidden'
+/** Whether the minimal view is on, remembered on this Mac. */
+const MINIMAL_KEY = 'consensus.minimal'
 
 type View = { kind: 'new'; draft: string; key: number } | { kind: 'run'; id: string }
 
@@ -23,12 +25,20 @@ export default function App() {
   const [error, setError] = useState<string | null>(null)
   const [sidebarHidden, setSidebarHidden] = useState(() => localStorage.getItem(SIDEBAR_KEY) === '1')
   useEffect(() => localStorage.setItem(SIDEBAR_KEY, sidebarHidden ? '1' : '0'), [sidebarHidden])
+  // The minimal view hides what sits at the right of each header until the pointer reaches it (styles.css).
+  const [minimal, setMinimal] = useState(() => localStorage.getItem(MINIMAL_KEY) === '1')
+  useEffect(() => localStorage.setItem(MINIMAL_KEY, minimal ? '1' : '0'), [minimal])
   // ⌘B shows or hides the sidebar. Terminals keep the key for themselves (Ctrl+B is theirs anyway).
+  // ⇧⌘M switches the minimal view.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.metaKey && !e.ctrlKey && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'b') {
         e.preventDefault()
         setSidebarHidden((v) => !v)
+      }
+      if (e.metaKey && !e.ctrlKey && !e.altKey && e.shiftKey && e.key.toLowerCase() === 'm') {
+        e.preventDefault()
+        setMinimal((v) => !v)
       }
     }
     window.addEventListener('keydown', onKey, true)
@@ -142,7 +152,7 @@ export default function App() {
   const runLive = run ? runStatus(run) === 'running' : false
 
   return (
-    <div className={`app ${sidebarHidden ? 'sidebar-hidden' : ''}`}>
+    <div className={`app ${sidebarHidden ? 'sidebar-hidden' : ''} ${minimal ? 'minimal' : ''}`}>
       {!sidebarHidden && (
         <Sidebar
           onHide={() => setSidebarHidden(true)}
@@ -188,6 +198,19 @@ export default function App() {
             )}
             <button className="icon-btn" onClick={() => setSettingsOpen(true)} title="Settings (⌘,)">
               <SettingsIcon size={15} />
+            </button>
+            <button
+              className={`icon-btn minimal-toggle ${minimal ? 'on' : ''}`}
+              aria-pressed={minimal}
+              aria-label="Minimal view"
+              title={
+                minimal
+                  ? 'Minimal view is on: statuses, timers and buttons appear when you point at a header. Click to show them all the time (⇧⌘M)'
+                  : 'Minimal view: hide statuses, timers and buttons until you point at a header (⇧⌘M)'
+              }
+              onClick={() => setMinimal((v) => !v)}
+            >
+              {minimal ? <EyeOff size={15} /> : <Eye size={15} />}
             </button>
           </div>
         </header>

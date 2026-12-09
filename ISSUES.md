@@ -84,7 +84,7 @@ Requested by the owner; the scope is still to be defined. The composer already r
 
 ## #19 Improve the app's look with Mythos (done, 2026-12-09)
 
-A visual design pass, done with the Claude Mythos model: black, white and grey chrome so the four agent colours are the only hues, a serif face for the question and the administrator's report, a matrix ruled like a printed table and grouped by how many models raised each factor, fewer boxes and pills, and a two-column report on wide windows. Checked in the app in light and dark, at the smallest and at wide window sizes, with hand-made panels and one live terminal pane. The README screenshots predate it.
+A visual design pass, done with the Claude Mythos model: black, white and grey chrome so the four agent colours are the only hues, a serif face for the question and the administrator's report, a matrix ruled like a printed table and grouped by how many models raised each factor, fewer boxes and pills, and a two-column report on wide windows. Checked in the app in light and dark, at the smallest and at wide window sizes, with hand-made panels and one live terminal pane. The owner approved the look; the README screenshots predate it.
 
 ## #20 Log every request in ISSUES.md (done, 2026-12-08)
 
@@ -201,6 +201,10 @@ The owner wants finished work committed, pushed and merged into `main` without b
 ## #48 Say what the app's motivation headline is (done, 2026-12-09)
 
 The owner asked for the app's motivation headline. Nothing carries that name: the composer's headline is "Ask the panel", and the README makes the case with "Any single model has blind spots". Nothing changed.
+
+## #50 A minimal view (done, 2026-12-09)
+
+The owner wanted a small toggle for a minimalist view that hides the details at the top right. An eye button at the right of the toolbar (⇧⌘M) now hides what sits at the right of each header (status words, timers, labels, switches and buttons) until the pointer or keyboard focus reaches that header; waiting agents and failures stay visible. Checked in the app with hand-made panels.
 
 ## #51 Put the motivation headline on the GitHub page (done, 2026-12-09)
 

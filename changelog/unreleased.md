@@ -4,6 +4,7 @@ Changes since `v0.1.0-alpha.1` (2026-12-07).
 
 ## Added
 
+- **Minimal view.** The eye button at the right of the toolbar (or ⇧⌘M) hides what sits at the right of each header: status words, timers, labels, switches and buttons, the toolbar's own included. Point at a header to bring its details back. Agents that wait for you and failures stay visible, and the choice is remembered. (#50)
 - **Collapsible agent panes.** Fold a pane down to its header, or all of them with "Collapse all". Answered panes fold by themselves once a panel has finished. (#36)
 - **A banner when an agent waits for you.** A trust or permission prompt is named at the top of the panel, with a button that jumps to that agent's terminal. (#37)
 - **Estimates as a spread.** For a question that asks for numbers (speeds, times, costs), each model gives a low, a most likely and a high value with its assumptions. A new Estimates section, above the matrix, draws every model's range, the values inside every model's range and a pooled range, with a table view, the assumptions and "Copy as Markdown". Tried with a live Background panel; not yet with a Terminals panel. (#25)

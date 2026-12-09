@@ -82,6 +82,8 @@ Everything is on the main panel:
 
 Terminals stay open after a panel, so you can follow up with any agent. They close when you click **Close terminals**, start a new panel or quit. A closed conversation can be reopened from its pane (↺).
 
+**Minimal view.** The eye button at the right of the toolbar (⇧⌘M) hides what sits at the right of each header: status words, timers, labels, switches and buttons. Point at a header to bring its details back. Agents that wait for you and failures stay visible.
+
 Runs are saved as JSON in `~/Library/Application Support/Consensus/runs/` (File → Show Runs Folder).
 
 ## Plan usage
