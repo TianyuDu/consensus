@@ -27,6 +27,7 @@ Changes since `v0.1.0-alpha.1` (2026-12-07).
 
 ## Fixed
 
+- **Two seats of the same agent in a folder you chose keep their own answers.** In terminals, two Codex seats or two Kimi seats in a chosen folder could each be credited with the other's answer and tokens, and a second Gemini seat could wait forever. Such seats now start one after the other, a few seconds apart, and a waiting pane says which seat it waits for. Tried with stand-ins for Codex and Kimi, and for Gemini against made-up session files; not yet with a real panel. (#55)
 - **Codex panes that never finished.** With Codex 0.174 a pane kept running after Codex had answered, so the administrator never got its answer. Checked against the session file of a failed run; a new panel in the app is still to come. (#23)
 - The BETA tag on Gemini no longer disappears once Gemini has a seat, and the seat's tooltip keeps Gemini's caveat. (#29)
 

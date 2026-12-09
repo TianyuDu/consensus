@@ -130,6 +130,11 @@ export interface AgentRun {
   terminal?: { id: string; alive: boolean } | null
   /** Terminal mode: the CLI is waiting for you (a permission prompt, a question). */
   attention?: string | null
+  /**
+   * Terminal mode: this seat starts once that seat (its id) is under way. Seats of
+   * one CLI in the same folder start one at a time, so each keeps its own conversation.
+   */
+  waitsFor?: string | null
   /** Terminal mode: the CLI's own session, so the conversation can be reopened. */
   session?: { id: string; cwd: string } | null
 }

@@ -160,7 +160,7 @@ Distributing Consensus to others as a product raises further questions (for exam
     - Codex keeps `--sandbox read-only`; its command host stays on, because Codex reads files through commands.
     - Kimi and Gemini keep their usual tools and ask before anything beyond reading.
     - Each CLI may ask whether you trust the folder, and it loads that folder's own instruction files (`CLAUDE.md`, `AGENTS.md`).
-    - With two Gemini seats in one folder, `agy` keeps only the last conversation per folder, so one seat's answer may not be collected.
+    - In terminals, two seats of Codex, of Kimi or of Gemini start one after the other there, a few seconds apart. Their conversations look alike on disk (the same question, from the same folder), so the app tells them apart by the order they start in; the waiting pane says which seat it waits for.
   - **Terminals:** one persistent, empty workspace per agent, `~/Library/Application Support/Consensus/workspaces/<agent>`. The first time, Claude Code and Kimi ask whether you trust that folder. The pane shows **Asks you to trust its folder**; answer in its terminal. The app never answers these prompts for you.
   - **Background:** a fresh temp folder per run, deleted afterwards (Kimi uses its workspace folder, because it records every folder it runs in).
 - **Claude Code:** `--tools=` (no tools) in knowledge mode, or only `WebSearch,WebFetch` in research mode.

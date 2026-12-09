@@ -59,6 +59,21 @@ function CollapseButton({ collapsed, onToggle }: { collapsed: boolean; onToggle(
   )
 }
 
+/**
+ * The seat this one waits for before it starts. Seats of one CLI in the same
+ * folder start one at a time, so each keeps its own conversation; a seat that
+ * was stopped while it waited is passed over.
+ */
+function seatAhead(run: Run, seatId: string): string | null {
+  let ahead = run.agents[seatId]?.waitsFor ?? null
+  for (let i = 0; ahead && i < run.panel.length; i++) {
+    const seat = run.agents[ahead]
+    if (!seat?.waitsFor || seat.status === 'queued' || seat.status === 'running') break
+    ahead = seat.waitsFor
+  }
+  return ahead
+}
+
 export function AgentPane(props: Props) {
   return props.run.mode === 'terminal' ? <TerminalPane {...props} /> : <StreamPane {...props} />
 }
@@ -80,6 +95,7 @@ function TerminalPane({ run, seatId, label, now, collapsed, onToggle }: Props) {
   if (!agent) return null
 
   const time = elapsed(agent.startedAt, agent.endedAt, now)
+  const ahead = seatAhead(run, seatId)
   const act = async (fn: () => Promise<void>) => {
     setActionError(null)
     try {
@@ -168,7 +184,7 @@ function TerminalPane({ run, seatId, label, now, collapsed, onToggle }: Props) {
         ) : agent.text ? (
           <Markdown text={agent.text} />
         ) : agent.status === 'queued' || (agent.status === 'running' && !agent.terminal) ? (
-          <Thinking label="Starting…" />
+          <Thinking label={agent.status === 'queued' && ahead ? `Starts once ${seatInfo(run, ahead).full} is under way…` : 'Starting…'} />
         ) : (
           !agent.error && (
             <p className="muted">

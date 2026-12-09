@@ -66,6 +66,8 @@ interface ActiveRun {
   lastStatus: RunStatus
   /** Terminal mode: re-read an agent's latest finished reply from its session file. */
   capture: Map<Key, () => void>
+  /** Terminal mode: seats that start one at a time, by CLI and folder (see takeTurn). */
+  lines: Map<string, { last: Key; over: boolean; settled: Promise<void> }>
   /** The run was deleted: don't save or emit it any more. */
   discarded?: boolean
 }
@@ -163,6 +165,8 @@ function describeFailure(name: string, result: ProcessResult): string {
  */
 export class Orchestrator {
   private readonly active = new Map<string, ActiveRun>()
+  /** The app is quitting: nothing new starts. */
+  private stopping = false
 
   constructor(private readonly deps: OrchestratorDeps) {}
 
@@ -282,6 +286,7 @@ export class Orchestrator {
   }
 
   stopAll(): void {
+    this.stopping = true
     for (const state of this.active.values()) {
       for (const [key, handle] of state.procs) {
         state.stopRequested.add(key)
@@ -386,7 +391,8 @@ export class Orchestrator {
       emitTimer: null,
       saveTimer: null,
       lastStatus: runStatus(run),
-      capture: new Map()
+      capture: new Map(),
+      lines: new Map()
     }
     this.active.set(run.id, state)
     return state
@@ -704,20 +710,6 @@ export class Orchestrator {
       markStopped()
       return { ok: false }
     }
-    Object.assign(target, {
-      status: 'running',
-      startedAt: Date.now(),
-      endedAt: null,
-      text: '',
-      activity: [],
-      error: null,
-      costUsd: null,
-      usage: null,
-      terminal: null,
-      attention: null,
-      session: null
-    } satisfies Partial<AgentRun>)
-    this.touch(state, true)
 
     const [baseEnv, bin] = await Promise.all([agentEnv(), this.deps.resolveBin(driver.id)])
     if (state.stopRequested.has(key)) {
@@ -737,6 +729,32 @@ export class Orchestrator {
 
     // A panelist runs in the folder the user chose, if any; otherwise in its own empty workspace.
     const cwd = base.folder ?? path.join(this.deps.workspaceRoot, workspaceName(driver, key))
+
+    // In a folder the user chose, seats of one CLI send the same prompt from the same place. Unless
+    // the CLI lets the app choose its session id, nothing in its session files says which seat a
+    // conversation belongs to. So those seats start one at a time (see takeTurn).
+    const endTurn = base.folder && !spec.sharesWorkspace ? await this.takeTurn(state, `${driver.id}\n${cwd}`, key, target) : () => {}
+    if (state.stopRequested.has(key) || state.discarded || this.stopping) {
+      endTurn()
+      markStopped()
+      return { ok: false }
+    }
+
+    Object.assign(target, {
+      status: 'running',
+      startedAt: Date.now(),
+      endedAt: null,
+      text: '',
+      activity: [],
+      error: null,
+      costUsd: null,
+      usage: null,
+      terminal: null,
+      attention: null,
+      session: null
+    } satisfies Partial<AgentRun>)
+    this.touch(state, true)
+
     const ctx: InteractiveContext = {
       role: base.role,
       prompt: base.prompt,
@@ -754,6 +772,7 @@ export class Orchestrator {
       if (!base.folder) fs.mkdirSync(cwd, { recursive: true })
       args = spec.args(ctx)
     } catch (err) {
+      endTurn()
       fail(`Couldn't prepare ${driver.name}: ${(err as Error).message}`)
       return { ok: false }
     }
@@ -780,6 +799,8 @@ export class Orchestrator {
           console.error(`[${driver.id}] reading session failed`, err)
           return
         }
+        // This seat's conversation is found: the next seat in its line can start.
+        if (reply.found) endTurn()
         if (reply.sessionId && !target.session) {
           target.session = { id: reply.sessionId, cwd }
           this.touch(state)
@@ -821,6 +842,7 @@ export class Orchestrator {
             onExit: (code) => {
               if (timer) clearInterval(timer)
               capture() // a reply written just before it closed
+              endTurn()
               target.terminal = { id, alive: false }
               target.attention = null
               if (!answered) {
@@ -839,6 +861,7 @@ export class Orchestrator {
           }
         )
       } catch (err) {
+        endTurn()
         fail(`Couldn't start ${driver.name}: ${(err as Error).message}`)
         finish(false)
         return
@@ -864,6 +887,31 @@ export class Orchestrator {
         capture()
       }, 1000)
     })
+  }
+
+  /**
+   * Terminal mode: wait for this seat's turn to start, in a line of seats that
+   * only the order they start in can tell apart: the same CLI, sending the same
+   * prompt from the same folder, with sessions the app can't name. Started
+   * together, a seat could be matched to its neighbour's conversation and be
+   * credited with that model's answer. A seat's turn is over once its own
+   * conversation has been found in the CLI's files, or its terminal has closed.
+   * Resolves when the turn begins, with the function that ends it.
+   */
+  private async takeTurn(state: ActiveRun, line: string, key: Key, target: AgentRun): Promise<() => void> {
+    const ahead = state.lines.get(line)
+    let endTurn: () => void = () => {}
+    const turn = new Promise<void>((resolve) => (endTurn = resolve))
+    const mine = { last: key, over: false, settled: (ahead?.settled ?? Promise.resolve()).then(() => turn) }
+    void mine.settled.then(() => (mine.over = true))
+    state.lines.set(line, mine)
+    if (ahead && !ahead.over) {
+      target.waitsFor = ahead.last
+      this.touch(state, true)
+      await ahead.settled
+      target.waitsFor = null
+    }
+    return endTurn
   }
 
   // -------------------------------------------------------------------------
