@@ -168,11 +168,21 @@ export interface EstimateQuantity {
   positions: EstimatePosition[]
 }
 
+/** How far the panelists agree, as the administrator rated it on the scale in `consensus.ts`. */
+export interface ConsensusRating {
+  /** 0 (they contradict each other) to 100 (the same answer). null: not rated, or only one panelist answered. */
+  score: number | null
+  /** One sentence: the main thing the panelists agree on and the main thing they differ on. */
+  reason: string
+}
+
 export interface AdminReport {
   summary_markdown: string
   factors: MatrixFactor[]
   /** Numeric questions only. Reports saved before estimates existed have none. */
   estimates?: EstimateQuantity[]
+  /** Reports saved before the consensus score existed have none. */
+  consensus?: ConsensusRating
   disagreements: { topic: string; detail: string }[]
   unique_insights: { panelist: string; point: string }[]
   admin_additions: string[]

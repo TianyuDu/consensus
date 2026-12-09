@@ -20,6 +20,7 @@ A Mac app that asks a **panel of AI agents** the same question and has an **admi
 
 Any single model has blind spots: ask it for the key factors in choosing a PhD program and it may give you 7 of the 10 that matter, in its own order. Consensus sends one question to Claude Code, Codex, Gemini and Kimi side by side (each in its own live terminal, Orca-style), then hands every answer, anonymised as *Panelist A, B, C…*, to an administrator agent. The administrator returns:
 
+- a **consensus score** from 0 to 100, with the level it falls in (from *no consensus* to *strong consensus*) and a sentence on what the models agree on and where they differ;
 - a **summary** that leads with what the models agree on, then what only some raised, then where they disagree;
 - a **factor × model matrix**: one row per factor, one column per model, each cell showing the rank that model gave it, or a faint **—** when the model did not mention it. Rows are grouped by how many models raised the factor: all, some or one;
 - for a question that asks for numbers (speeds, times, costs), **estimates as a spread** rather than one number: each model's range and most likely value, the values inside every model's range, and the panel's pooled range;
@@ -66,7 +67,7 @@ Turn **web search** on when the answer depends on recent facts, and choose a **f
 
 An early alpha for Apple Silicon Macs is on the [Releases](https://github.com/TianyuDu/consensus/releases) page. Open the `.dmg` and drag Consensus to Applications.
 
-The download is `v0.1.0-alpha.1`, from 2026-12-07. This page describes `main`, which has moved on since: estimates, the folder chip, Gemini through `agy`, the new look and a fix for Codex panes that never finished are not in the download yet. [`changelog/unreleased.md`](changelog/unreleased.md) lists everything that has changed. To use it now, build the app from source (below).
+The download is `v0.1.0-alpha.1`, from 2026-12-07. This page describes `main`, which has moved on since: estimates, the consensus score, the folder chip, Gemini through `agy`, the new look and a fix for Codex panes that never finished are not in the download yet. [`changelog/unreleased.md`](changelog/unreleased.md) lists everything that has changed. To use it now, build the app from source (below).
 
 The app isn't notarised by Apple yet, so macOS blocks it the first time. Try to open it once, then go to **System Settings → Privacy & Security** and click **Open Anyway**. If macOS instead says the app is damaged, run `xattr -dr com.apple.quarantine /Applications/Consensus.app` in Terminal.
 
@@ -113,6 +114,7 @@ Everything is on the main panel:
    - When the question asks for numbers, agents give each as a low, a most likely and a high value, with its unit and assumptions. The low and high are meant as an 80% range: the true value should fall below the low about one time in ten, and above the high about one time in ten.
 2. **Collect.** When every agent has answered (or you click **Summarize now**), the administrator receives the answers under random labels, so it can't favour a model by name. In terminal mode it works in its own terminal too. In the background, Claude Code and Codex are held to a JSON schema; everything else is parsed best-effort.
 3. **Review.** The app maps the labels back to model names. You can run the administrator again with another agent. In terminal mode, if you kept talking to a panelist, running the administrator again picks up that panelist's latest reply.
+   - **Consensus score.** The report opens with the administrator's rating of how far the answers agree, from 0 to 100. It rates on a fixed scale of five levels (no, weak, partial, broad and strong consensus) and compares what a reader would take away from each answer: the bottom line first, then the main points and their order, then any numbers. Beside the score, the app shows counts it takes from the matrix and the estimates itself, with no model call: how many factors every model raised, how many only one raised, how many models put the same factor first, and how many quantities have a value inside every model's range. Check the score against them. A report written before the score existed shows the counts and no score, until you run the administrator again.
    - **Estimates.** The administrator lines the numbers up by quantity and copies each model's values; it does not add its own. The app then pools them itself, with no extra model call: the pooled value and range are the median and the 10th to 90th percentile of an equal mix of the models' ranges (on a log scale when every value is positive). Quantities in the same unit share an axis, and *Show assumptions* shows what each number rests on.
 
 Terminals stay open after a panel, so you can follow up with any agent. They close when you click **Close terminals**, start a new panel or quit. A closed conversation can be reopened from its pane (↺).
@@ -174,6 +176,7 @@ Distributing Consensus to others as a product raises further questions (for exam
 - Panels use your subscriptions' usage limits. Research mode and high effort use more.
 - Every model, the administrator included, can make mistakes. Hover a matrix cell, or turn on *Show notes*, to see what each model actually said.
 - The pooled range treats the models as independent experts, but they learned from overlapping data. Read the spread as how far the panel disagrees, not as the probability of each value.
+- The consensus score is the administrator's judgement, and administrators differ in how strict they are: on one panel of six answers, Claude Code (`sonnet`) rated 74 and Codex 91. Compare scores only between reports from the same administrator. The score measures agreement, not accuracy, and models that learned from overlapping data can agree on a mistake.
 
 ## Status and feedback
 
@@ -198,8 +201,8 @@ src/main/          Electron main process
   quota.ts         plan usage and the signed-in account, as each CLI reports them
   updates.ts       asks the npm registry whether a CLI has a newer version
 src/preload/       typed IPC bridge
-src/shared/        types; estimates.ts pools numeric estimates; usage.ts adds up tokens and prices them
-src/renderer/      React UI (composer with seats, terminals, administrator, matrix, estimates)
+src/shared/        types; estimates.ts pools numeric estimates; consensus.ts holds the consensus scale and the counts; usage.ts adds up tokens and prices them
+src/renderer/      React UI (composer with seats, terminals, administrator, consensus score, matrix, estimates)
 build/             icon (icon.svg → `npm run icon` → icon.png, icon.icns)
 scripts/           icon renderer; node-pty install fix
 docs/              the pictures on this page

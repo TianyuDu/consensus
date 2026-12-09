@@ -2175,6 +2175,164 @@ kbd {
   user-select: text;
 }
 
+/* --------------------------------------------------------------- consensus */
+
+/* The report opens with its verdict: how far the models agree. The score and its
+   reason are the administrator's; the counts beside them are the app's own. */
+.consensus {
+  display: grid;
+  gap: 20px 48px;
+  margin-bottom: 26px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--border);
+  user-select: text;
+}
+
+@container (min-width: 780px) {
+  .consensus:not(.alone) {
+    grid-template-columns: minmax(0, 1fr) minmax(300px, 400px);
+    align-items: start;
+  }
+}
+
+/* On a wide window the two halves line up with the summary and the data below. */
+@container (min-width: 1240px) {
+  .consensus:not(.alone) {
+    grid-template-columns: minmax(320px, 27%) minmax(0, 1fr);
+  }
+
+  .consensus-facts {
+    max-width: 520px;
+  }
+}
+
+.consensus-kicker {
+  color: var(--text-3);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.consensus-by {
+  font-weight: 400;
+}
+
+.consensus-by::before {
+  content: '\00b7\00a0';
+}
+
+.consensus-verdict {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+  margin-top: 8px;
+}
+
+.consensus-figure {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 3px;
+}
+
+.consensus-score {
+  font: 400 46px/1 var(--display);
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.consensus-out {
+  color: var(--text-3);
+  font: 500 12px var(--mono);
+}
+
+.consensus-level {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 7px;
+  font: 400 20px/1.2 var(--display);
+  letter-spacing: -0.01em;
+}
+
+/* Five bands, lowest first: the score's band and those below it are inked. */
+.consensus-meter {
+  display: inline-flex;
+  gap: 3px;
+}
+
+.consensus-meter span {
+  width: 26px;
+  height: 5px;
+  border-radius: 2.5px;
+  background: var(--surface-3);
+}
+
+.consensus-meter span.on {
+  background: var(--text);
+}
+
+.consensus-reason {
+  max-width: 68ch;
+  margin: 14px 0 0;
+  font: 16px/1.5 var(--display);
+  text-wrap: pretty;
+}
+
+.consensus-none {
+  max-width: 68ch;
+  margin: 10px 0 0;
+  color: var(--text-2);
+  font-size: 12.5px;
+}
+
+.consensus-foot {
+  max-width: 68ch;
+  margin: 12px 0 0;
+  color: var(--text-3);
+  font-size: 11.5px;
+  line-height: 1.45;
+}
+
+/* The counts, ruled like a small printed table. */
+.consensus-facts dl {
+  margin: 8px 0 0;
+  border-top: 1.5px solid var(--text);
+  border-bottom: 1.5px solid var(--text);
+}
+
+.consensus-fact {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 7px 2px;
+  border-top: 1px solid var(--border);
+}
+
+.consensus-fact:first-child {
+  border-top: none;
+}
+
+.consensus-fact dt {
+  min-width: 0;
+  font-size: 12.5px;
+}
+
+.consensus-fact-note {
+  display: block;
+  color: var(--text-3);
+  font-size: 11.5px;
+  line-height: 1.35;
+}
+
+.consensus-fact dd {
+  margin: 0;
+  color: var(--text-2);
+  font: 12px var(--mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
 /* ------------------------------------------------------------------ matrix */
 
 .matrix-toolbar {

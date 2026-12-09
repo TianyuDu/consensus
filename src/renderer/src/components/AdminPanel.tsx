@@ -2,6 +2,7 @@ import { useEffect, useState, type CSSProperties } from 'react'
 import { CircleStop, ClipboardList, Hand, Lightbulb, RefreshCw, Split, Sparkles, SquareTerminal } from 'lucide-react'
 import { seatDetail, type AgentId, type AgentInfo, type Run } from '../../../shared/types'
 import { AGENT_META, api, elapsed, errorMessage, seatInfo } from '../lib'
+import { Consensus } from './Consensus'
 import { Estimates } from './Estimates'
 import { Markdown } from './Markdown'
 import { Matrix } from './Matrix'
@@ -222,6 +223,11 @@ export function AdminPanel({ run, agents, now }: Props) {
               Raw
             </button>
           </div>
+
+          {/* The report opens with how far the models agree. */}
+          {tab === 'overview' && (
+            <Consensus report={report} panelists={admin.panelists} reason={deanonymize(report.consensus?.reason ?? '', run)} />
+          )}
 
           {/* On a wide window the summary sits beside the data; otherwise above it. */}
           {tab === 'overview' && (

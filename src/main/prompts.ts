@@ -1,4 +1,5 @@
-import type { AdminReport, EstimateQuantity, MatrixFactor } from '../shared/types'
+import { CONSENSUS_LEVELS } from '../shared/consensus'
+import type { AdminReport, ConsensusRating, EstimateQuantity, MatrixFactor } from '../shared/types'
 
 /** The question each panelist receives. Only the format is fixed, never the content. */
 export function panelistPrompt(question: string, research: boolean, askForRanking: boolean, inFolder = false): string {
@@ -32,6 +33,10 @@ export function adminPrompt(question: string, answers: { label: string; text: st
   const labels = answers.map((a) => a.label)
   const labelList = labels.map((l) => `"${l}"`).join(', ')
   const blocks = answers.map((a) => `### Panelist ${a.label}\n\n${a.text.trim()}`).join('\n\n')
+  // The same scale the window shows (src/shared/consensus.ts).
+  const scale = CONSENSUS_LEVELS.map(
+    (level) => `    - ${level.min} to ${level.max}, ${level.label.toLowerCase()}: ${level.meaning}.`
+  ).join('\n')
   return `You are the ADMINISTRATOR of a panel of independent AI models. Each panelist answered the same question on its own, without seeing the others. Your job is to collect and organise their feedback faithfully. You are not a panelist: never put your own ideas into the factors.
 
 ## Question
@@ -72,6 +77,15 @@ Return one JSON object with these fields:
 - "disagreements": places where panelists contradict each other, rank the same factor very differently, or give numbers that differ because they assumed different setups, as {"topic", "detail"}. Use [] if none.
 - "unique_insights": notable points only one panelist raised, as {"panelist", "point"}. Use [] if none.
 - "admin_additions": important points that NO panelist raised, from your own knowledge, kept separate so the matrix stays faithful to the panel. Use [] if none.
+- "consensus": how far the panelists agree on the answer to the question, as {"reason", "score"}. Write this field last, once the rest is settled.
+  - "reason": one sentence of at most 30 words on what the score rests on: the main thing the panelists agree on and the main thing they differ on, the weightier of the two first. Refer to panelists as "Panelist A" and so on.
+  - "score": a whole number from 0 to 100 on this scale, where "they" are the panelists:
+${scale}
+  - Weigh the bottom line most: the answer a reader would take away from each panelist. Panelists who contradict each other on it, or split evenly, score below 20, whatever side points they share. Then weigh the main points and their order, then any numbers. Ranges that overlap agree; numbers far apart do not.
+  - Find the band whose description fits the answers before you choose the number. When two bands each fit in part, take the lower one.
+  - Differences in wording, length and format do not count. A point only one panelist raised counts only as far as it changes the answer.
+  - Rate the panelists' answers as they stand: not your own view of the question, and not whether the answers are right.
+  - Use null for "score" when only one panelist answered, and say so in "reason".
 
 Do not use any tools. Output only the JSON object.`
 }
@@ -82,7 +96,7 @@ const numberOrNull = { type: ['number', 'null'] } as const
 export const ADMIN_SCHEMA = {
   type: 'object',
   additionalProperties: false,
-  required: ['summary_markdown', 'factors', 'estimates', 'disagreements', 'unique_insights', 'admin_additions'],
+  required: ['summary_markdown', 'factors', 'estimates', 'disagreements', 'unique_insights', 'admin_additions', 'consensus'],
   properties: {
     summary_markdown: str,
     factors: {
@@ -155,7 +169,17 @@ export const ADMIN_SCHEMA = {
         properties: { panelist: str, point: str }
       }
     },
-    admin_additions: { type: 'array', items: str }
+    admin_additions: { type: 'array', items: str },
+    // Last, and the reason before the score: the rating follows from what was just written.
+    consensus: {
+      type: 'object',
+      additionalProperties: false,
+      required: ['reason', 'score'],
+      properties: {
+        reason: str,
+        score: { type: ['integer', 'null'] }
+      }
+    }
   }
 }
 
@@ -207,10 +231,26 @@ function normalizeEstimates(raw: unknown, panelists: string[]): EstimateQuantity
 }
 
 /**
+ * The administrator's rating of how far the panelists agree: a whole number from
+ * 0 to 100. No score when it gave none, or when it had a single answer to rate.
+ */
+function normalizeConsensus(raw: unknown, panelists: string[]): ConsensusRating {
+  const fields = raw && typeof raw === 'object' && !Array.isArray(raw) ? (raw as Loose) : null
+  // A bare number ("72", "72/100") is taken as the score.
+  let score = panelists.length < 2 ? null : numberOf(fields ? fields.score : raw)
+  // "0.72": rated from 0 to 1 instead.
+  if (score !== null && score > 0 && score < 1) score *= 100
+  return {
+    score: score === null ? null : Math.round(Math.min(100, Math.max(0, score))),
+    reason: fields ? text(fields.reason ?? fields.rationale) : ''
+  }
+}
+
+/**
  * Validate and repair the administrator's JSON: every factor gets exactly one
  * position per panelist (missing ones become "not mentioned"), and factors are
  * sorted by coverage, then by average rank. Estimates get one position per
- * panelist as well.
+ * panelist as well, and the consensus score is brought within 0 to 100.
  */
 export function normalizeReport(raw: unknown, panelists: string[]): AdminReport | null {
   if (!raw || typeof raw !== 'object') return null
@@ -244,6 +284,7 @@ export function normalizeReport(raw: unknown, panelists: string[]): AdminReport 
     summary_markdown: text(data.summary_markdown),
     factors,
     estimates: normalizeEstimates(data.estimates, panelists),
+    consensus: normalizeConsensus(data.consensus, panelists),
     disagreements: (Array.isArray(data.disagreements) ? data.disagreements : [])
       .map((d: Loose) => ({ topic: text(d?.topic), detail: text(d?.detail) }))
       .filter((d: { topic: string; detail: string }) => d.topic || d.detail),
