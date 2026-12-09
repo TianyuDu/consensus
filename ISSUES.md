@@ -61,3 +61,7 @@ Published the repository on GitHub with an MIT `LICENSE`. Retook the README scre
 ## #13 Alpha release (done, 2026-12-07)
 
 Publish a downloadable build as a GitHub pre-release, `v0.1.0-alpha.1`: an ad-hoc signed `.dmg` for Apple Silicon, with steps for getting past Gatekeeper in the README and the release notes. The app now leaves out node-pty's Windows binaries (58 MB), which a Mac never loads.
+
+## #14 Handoff note for another machine (done, 2026-12-08)
+
+A single dated note, `agent_memory/2026-12-08-handoff.md`, lets an agent on another machine continue the work. It covers where things stand, the owner's rules, setup, how the code fits together, how to check changes, the release steps, lessons learned and the feature ideas still waiting for a decision.
