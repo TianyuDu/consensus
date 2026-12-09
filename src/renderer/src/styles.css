@@ -1426,6 +1426,7 @@ kbd {
 }
 
 .pane-head {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -1500,6 +1501,39 @@ kbd {
   font: 11px var(--mono);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+
+/* Tokens used, and what they would cost at list prices. */
+.usage {
+  color: var(--text-3);
+  font: 11px var(--mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.usage-cost::before,
+.usage-total::before {
+  content: '\00a0\00b7\00a0';
+}
+
+/* On a pane it is a second line under the agent's name, so the first line keeps its room.
+   Once one pane shows it, every pane makes room for it, so their headers stay level. */
+.panes:has(.pane-head > .usage) .pane-head {
+  min-height: 57px;
+  padding-bottom: 21px;
+}
+
+.panes:has(.pane-head > .usage) .pane.collapsed .pane-head {
+  min-height: 55px;
+}
+
+.pane-head > .usage {
+  position: absolute;
+  right: 10px;
+  bottom: 7px;
+  left: 52px;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .pill {
@@ -1927,7 +1961,8 @@ kbd {
   color: var(--text-3);
 }
 
-.admin-role::before {
+.admin-role::before,
+.admin-usage::before {
   content: '\00b7\00a0';
 }
 

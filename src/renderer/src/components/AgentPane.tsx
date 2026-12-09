@@ -18,6 +18,7 @@ import { api, elapsed, errorMessage, seatInfo, useStickToBottom } from '../lib'
 import { Markdown } from './Markdown'
 import { StatusPill, Thinking } from './StatusPill'
 import { TerminalView } from './TerminalView'
+import { UsageNote } from './Usage'
 
 const ACTIVITY_ICON: Record<ActivityKind, typeof Search> = {
   search: Search,
@@ -102,6 +103,7 @@ function TerminalPane({ run, seatId, label, now, collapsed, onToggle }: Props) {
           <span className="pane-name">{meta.name}</span>
           {meta.detail && <span className="chip mono" title="Model and effort">{meta.detail}</span>}
         </div>
+        <UsageNote usage={agent.usage} who={meta.name} />
         <span className="spacer" />
         {alive && agent.attention && (
           <span className="pill pill-attention" title="Answer it in the terminal below">
@@ -214,6 +216,7 @@ function StreamPane({ run, seatId, label, now, collapsed, onToggle }: Props) {
             </span>
           )}
         </div>
+        <UsageNote usage={agent.usage} who={meta.name} />
         <span className="spacer" />
         {label && (
           <span className="panelist-tag" title="The administrator sees this answer anonymously under this label">

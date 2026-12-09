@@ -30,6 +30,7 @@ import { settleInterrupted, Store } from './store'
 import { modelCatalog, validEffort, validModel, agyCatalog } from './models'
 import { claudeAccount, claudeQuota, claudeStatusLineSettings, codexAccount, codexQuota, kimiQuota, type AccountInfo } from './quota'
 import { TerminalManager } from './terminals'
+import { backfillUsage } from './transcripts'
 import { isNewer, latestVersion, updateHint } from './updates'
 
 app.setName('Consensus')
@@ -324,11 +325,19 @@ async function readQuotas(refresh: boolean): Promise<AgentQuota[]> {
   return out
 }
 
-function loadRun(id: string): Run | null {
+async function loadRun(id: string): Promise<Run | null> {
+  const env = await agentEnv()
   const live = orchestrator.get(id)
   if (live) return live
   const stored = store.readRun(id)
-  return stored ? settleInterrupted(stored) : null
+  if (!stored) return null
+  // A run saved before the app collected tokens: read them once from the sessions it recorded.
+  try {
+    if (backfillUsage(stored, env)) store.writeRun(stored)
+  } catch (err) {
+    console.error('Could not read the tokens of a saved run', err)
+  }
+  return settleInterrupted(stored)
 }
 
 function registerIpc(): void {

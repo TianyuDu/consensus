@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react'
 import { Brain, ChevronsDownUp, ChevronsUpDown, FolderOpen, Globe, Hand, SquareTerminal, X } from 'lucide-react'
 import { runStatus, type AgentInfo, type Run } from '../../../shared/types'
+import { totalUsage } from '../../../shared/usage'
 import { api, seatInfo, timeAgo, useNow } from '../lib'
 import { AdminPanel } from './AdminPanel'
 import { AgentPane } from './AgentPane'
+import { usageDetails, usageLabel } from './Usage'
 
 export function RunView({ run, agents }: { run: Run; agents: AgentInfo[] }) {
   const live = runStatus(run) === 'running'
@@ -37,6 +39,8 @@ export function RunView({ run, agents }: { run: Run; agents: AgentInfo[] }) {
   const questionLength = run.question.trim().length
   const questionSize = questionLength > 420 ? 'long' : questionLength > 150 ? 'medium' : ''
   const answered = run.panel.filter((id) => run.agents[id]?.status === 'done').length
+  // What the panel's agents used together. The administrator's tokens are on its own header.
+  const panelUsage = totalUsage(...run.panel.map((id) => run.agents[id]?.usage))
 
   return (
     <div className="run-view">
@@ -83,6 +87,11 @@ export function RunView({ run, agents }: { run: Run; agents: AgentInfo[] }) {
         <h2>Panel</h2>
         <span className="section-note">
           {answered} of {run.panel.length} answered
+          {panelUsage && (
+            <span className="usage-total" title={usageDetails(panelUsage, null)}>
+              {usageLabel(panelUsage)}
+            </span>
+          )}
         </span>
         <span className="spacer" />
         {openTerminals > 0 && !live && (

@@ -1,7 +1,15 @@
 import fs from 'node:fs'
 import path from 'node:path'
-import type { ActivityKind, AgentId } from '../shared/types'
-import { agyReader, claudeReader, codexReader, geminiReader, kimiReader, type ReplyReader } from './transcripts'
+import type { ActivityKind, AgentId, ModelUsage } from '../shared/types'
+import {
+  agyReader,
+  claudeModelUsage,
+  claudeReader,
+  codexReader,
+  geminiReader,
+  kimiReader,
+  type ReplyReader
+} from './transcripts'
 
 /** Receives everything an agent's CLI reports while it runs. */
 export interface StreamSink {
@@ -9,6 +17,10 @@ export interface StreamSink {
   activity(kind: ActivityKind, text: string): void
   setModel(model: string): void
   setCost(usd: number): void
+  /** The tokens used so far, per model ('' when the CLI doesn't name the model). */
+  setUsage(usage: ModelUsage[]): void
+  /** The CLI's own session id, when its tokens are recorded in that session's files and not in its output. */
+  setSession(id: string): void
   /** Final answer (plus structured JSON when the CLI enforced a schema). First call wins. */
   finish(text: string, structured?: unknown): void
   fail(message: string): void
@@ -187,6 +199,11 @@ export function parseJsonLoose(text: string): unknown {
 
 const ANSI = /\x1b\[[0-9;?]*[A-Za-z]|\x1b\][^\x07]*\x07/g
 
+/** A token count as a CLI reports it: a number that is at least 0. */
+function tokenCount(value: unknown): number {
+  return typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : 0
+}
+
 /** Codex reports managed-policy fallbacks as error items; they are not failures. */
 function isPolicyNoise(message: string): boolean {
   return /disallowed by requirements|falling back to required value|code-mode host is disabled/i.test(message)
@@ -244,12 +261,13 @@ const claude: AgentDriver = {
   },
   parser(_ctx, sink) {
     let current = ''
+    let model = ''
     const lines = lineSplitter((line) => {
       const event = parseLine(line)
       if (!event) return
       switch (event.type) {
         case 'system':
-          if (event.subtype === 'init' && typeof event.model === 'string') sink.setModel(event.model)
+          if (event.subtype === 'init' && typeof event.model === 'string') sink.setModel((model = event.model))
           break
         case 'stream_event': {
           if (event.parent_tool_use_id) break
@@ -283,6 +301,22 @@ const claude: AgentDriver = {
         }
         case 'result': {
           if (typeof event.total_cost_usd === 'number') sink.setCost(event.total_cost_usd)
+          // Tokens per model, each with the cost Claude Code worked out; older versions give one total.
+          const perModel = claudeModelUsage(event.modelUsage)
+          if (perModel.length > 0) {
+            sink.setUsage(perModel)
+          } else if (event.usage && typeof event.usage === 'object') {
+            sink.setUsage([
+              {
+                model,
+                input: tokenCount(event.usage.input_tokens),
+                cacheRead: tokenCount(event.usage.cache_read_input_tokens),
+                cacheWrite: tokenCount(event.usage.cache_creation_input_tokens),
+                output: tokenCount(event.usage.output_tokens),
+                ...(typeof event.total_cost_usd === 'number' && event.total_cost_usd > 0 ? { costUsd: event.total_cost_usd } : {})
+              }
+            ])
+          }
           if (event.is_error || event.subtype !== 'success') {
             const reason = typeof event.result === 'string' && event.result ? event.result : event.subtype
             sink.fail(`Claude Code reported an error: ${reason ?? 'unknown error'}`)
@@ -373,6 +407,7 @@ const codex: AgentDriver = {
   },
   parser(ctx, sink) {
     let lastMessage = ''
+    const used: ModelUsage = { model: ctx.model, input: 0, cacheRead: 0, cacheWrite: 0, output: 0 }
     const seen = new Set<string>()
     const once = (id: unknown, fn: () => void) => {
       const key = String(id)
@@ -389,6 +424,19 @@ const codex: AgentDriver = {
       }
       if (event.type === 'error') {
         if (event.message && !isPolicyNoise(event.message)) sink.activity('error', String(event.message))
+        return
+      }
+      if (event.type === 'turn.completed' && event.usage && typeof event.usage === 'object') {
+        // The input count includes the cached tokens, and the output count the reasoning.
+        const cached = tokenCount(event.usage.cached_input_tokens)
+        const written = tokenCount(event.usage.cache_write_input_tokens)
+        used.input += Math.max(0, tokenCount(event.usage.input_tokens) - cached - written)
+        used.cacheRead += cached
+        used.cacheWrite += written
+        used.output += tokenCount(event.usage.output_tokens)
+        const reasoning = tokenCount(event.usage.reasoning_output_tokens)
+        if (reasoning) used.reasoning = (used.reasoning ?? 0) + reasoning
+        sink.setUsage([{ ...used }])
         return
       }
       if (!String(event.type).startsWith('item.')) return
@@ -662,6 +710,8 @@ const kimi: AgentDriver = {
         if (message) sink.activity('error', String(message))
         return
       }
+      // The session's files record the tokens; the stream doesn't.
+      if (event.type === 'session.resume_hint' && typeof event.session_id === 'string') sink.setSession(event.session_id)
       if (event.role !== 'assistant') return // version, resume hint, tool results, ...
       const raw = contentText(event.content)
       if (KIMI_HOOK_MESSAGE.test(raw)) {

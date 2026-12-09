@@ -7,6 +7,7 @@ import { Markdown } from './Markdown'
 import { Matrix } from './Matrix'
 import { StatusPill, Thinking } from './StatusPill'
 import { TerminalView } from './TerminalView'
+import { UsageNote } from './Usage'
 
 type Tab = 'overview' | 'disagreements' | 'raw'
 
@@ -94,6 +95,7 @@ export function AdminPanel({ run, agents, now }: Props) {
             >
               <span className="agent-dot" /> {meta.name}
               {adminDetail && <span className="mono">{adminDetail}</span>}
+              <UsageNote usage={admin?.usage} who={meta.name} className="admin-usage" />
               {!report && <span className="admin-role">reads every answer without knowing which model wrote it, then writes the summary and the matrix</span>}
             </div>
           </div>

@@ -7,6 +7,7 @@ import {
   type AdminRun,
   type AgentId,
   type AgentRun,
+  type ModelUsage,
   type Run,
   type RunStatus,
   type Seat,
@@ -26,10 +27,12 @@ import {
   type StreamSink
 } from './agents'
 import { agentEnv, splitArgs } from './env'
+import { modelCatalog } from './models'
 import { startProcess, type ProcessHandle, type ProcessResult } from './process'
 import { ADMIN_SCHEMA, adminPrompt, normalizeReport, panelistPrompt } from './prompts'
 import { settleInterrupted, type Store } from './store'
 import { dialogOnScreen, terminalEnv, type TerminalManager } from './terminals'
+import { sessionUsageReader } from './transcripts'
 
 export interface OrchestratorDeps {
   store: Store
@@ -95,12 +98,29 @@ function newAgentRun(agentId: AgentId): AgentRun {
     activity: [],
     model: null,
     error: null,
-    costUsd: null
+    costUsd: null,
+    usage: null
   }
 }
 
 function isLive(agent: AgentRun | null | undefined): boolean {
   return !!agent && (agent.status === 'running' || agent.status === 'queued')
+}
+
+/** Record the tokens a CLI reports. Returns whether they changed. */
+function setUsage(target: AgentRun, usage: ModelUsage[] | null): boolean {
+  if (!usage || JSON.stringify(usage) === JSON.stringify(target.usage ?? null)) return false
+  target.usage = usage
+  return true
+}
+
+/** The model a CLI runs when none is chosen, where its own files say (for pricing tokens it reports without a model). */
+function defaultModel(agent: AgentId, env: NodeJS.ProcessEnv): string {
+  try {
+    return modelCatalog(agent, env).models.find((m) => m.isDefault)?.id ?? ''
+  } catch {
+    return ''
+  }
 }
 
 function makeRunId(): string {
@@ -322,11 +342,23 @@ export class Orchestrator {
     const resumeArgs = (driverFor(agentId, bin).interactive ?? driver.interactive).resumeArgs(target.session.id)
     fs.mkdirSync(target.session.cwd, { recursive: true })
     const live = state
+    // The conversation's tokens keep counting while you talk to it.
+    const usage = sessionUsageReader(agentId, target.session.id, target.startedAt ?? live.run.createdAt, env)
+    const refreshUsage = () => {
+      try {
+        if (setUsage(target, usage.poll())) this.touch(live)
+      } catch (err) {
+        console.error(`[${agentId}] reading the session's tokens failed`, err)
+      }
+    }
+    let usageTimer: NodeJS.Timeout | null = null
     this.deps.terminals.spawn(
       id,
       { file: bin, args: resumeArgs, cwd: target.session.cwd, env: terminalEnv(env) },
       {
         onExit: () => {
+          if (usageTimer) clearInterval(usageTimer)
+          refreshUsage()
           target.terminal = { id, alive: false }
           target.attention = null
           this.touch(live, true)
@@ -340,6 +372,7 @@ export class Orchestrator {
     )
     target.terminal = { id, alive: true }
     this.touch(live, true)
+    usageTimer = setInterval(refreshUsage, 2000)
   }
 
   // -------------------------------------------------------------------------
@@ -489,13 +522,18 @@ export class Orchestrator {
       text: '',
       activity: [],
       error: null,
-      costUsd: null
+      costUsd: null,
+      usage: null
     } satisfies Partial<AgentRun>)
     this.touch(state, true)
 
     let settled = false
     let ok = false
     let structured: unknown
+    // For tokens the CLI reports without naming the model: the model chosen, or the CLI's default.
+    let usageModel = base.model
+    // The CLI's own session, when its tokens are recorded there and not in its output.
+    let usageSession: string | null = null
     const sink: StreamSink = {
       setText: (text) => {
         if (settled) return
@@ -514,6 +552,12 @@ export class Orchestrator {
       },
       setCost: (usd) => {
         target.costUsd = usd
+      },
+      setUsage: (usage) => {
+        if (setUsage(target, usage.map((u) => (u.model ? u : { ...u, model: usageModel })))) this.touch(state)
+      },
+      setSession: (id) => {
+        usageSession = id
       },
       finish: (text, structuredOutput) => {
         if (settled) return
@@ -540,6 +584,7 @@ export class Orchestrator {
     const ctx: InvocationContext = { ...base, cwd }
     const [env, bin] = await Promise.all([agentEnv(), this.deps.resolveBin(driver.id)])
     driver = driverFor(driver.id, bin)
+    if (!usageModel) usageModel = defaultModel(driver.id, env)
     if (state.stopRequested.has(key)) {
       // Stopped while we were resolving the command: don't start it at all.
       settled = true
@@ -600,6 +645,14 @@ export class Orchestrator {
     } catch (err) {
       console.error(`[${driver.id}] parser close error`, err)
     }
+    if (usageSession && !target.usage) {
+      try {
+        const reader = sessionUsageReader(driver.id, usageSession, target.startedAt ?? Date.now(), env)
+        if (setUsage(target, reader.poll())) this.touch(state, true)
+      } catch (err) {
+        console.error(`[${driver.id}] reading the session's tokens failed`, err)
+      }
+    }
 
     if (!settled) {
       if (state.stopRequested.has(key)) {
@@ -659,6 +712,7 @@ export class Orchestrator {
       activity: [],
       error: null,
       costUsd: null,
+      usage: null,
       terminal: null,
       attention: null,
       session: null
@@ -730,6 +784,8 @@ export class Orchestrator {
           target.session = { id: reply.sessionId, cwd }
           this.touch(state)
         }
+        // The count keeps growing while you talk to the agent, even once its answer is collected.
+        if (setUsage(target, reply.usage)) this.touch(state)
         if (!reply.reply || reply.reply === target.text) return
         // A CLI whose session file doesn't mark the end of a turn (Gemini): take
         // the reply only once its screen shows it has finished, with no dialog up.

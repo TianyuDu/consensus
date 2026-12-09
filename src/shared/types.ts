@@ -90,6 +90,26 @@ export interface ActivityItem {
   text: string
 }
 
+/** The tokens one model used in an agent's conversation, as the agent's CLI recorded them. */
+export interface ModelUsage {
+  /** The model as the CLI names it ("claude-opus-5-5", "gpt-6.2-astra", "kimi-code/k3.1-pro"). '' = not reported. */
+  model: string
+  /** Input tokens that were neither read from the prompt cache nor written to it. */
+  input: number
+  /** Input tokens read from the prompt cache. */
+  cacheRead: number
+  /** Input tokens written to the prompt cache. */
+  cacheWrite: number
+  /** The part of `cacheWrite` kept for the longer period (an hour on Claude), which costs more. */
+  cacheWriteLong?: number
+  /** Output tokens, reasoning included. */
+  output: number
+  /** The part of `output` spent on reasoning, when the CLI says. */
+  reasoning?: number
+  /** What the CLI itself says these tokens cost (Claude Code does). Otherwise the cost is estimated from list prices. */
+  costUsd?: number
+}
+
 export interface AgentRun {
   agentId: AgentId
   status: AgentStatus
@@ -101,6 +121,11 @@ export interface AgentRun {
   model: string | null
   error: string | null
   costUsd: number | null
+  /**
+   * Tokens the conversation has used so far, one entry per model. null: the CLI
+   * recorded none. Missing: a run saved before tokens were collected.
+   */
+  usage?: ModelUsage[] | null
   /** Terminal mode: the live terminal showing this CLI. */
   terminal?: { id: string; alive: boolean } | null
   /** Terminal mode: the CLI is waiting for you (a permission prompt, a question). */

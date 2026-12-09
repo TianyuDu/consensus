@@ -133,6 +133,13 @@ Hover a bar for reset times and how fresh the numbers are.
 
 Under each agent's name the sidebar also shows the account it is signed in as, again as the CLI reports it: `claude auth status`, Codex's app server (`account/read`) and Kimi's local server (a nickname, because Kimi signs in by phone). `agy` doesn't report its account. If an API key is set in your shell, Claude Code may use it instead of your plan; the usage tooltip says so.
 
+### Tokens and estimated cost
+
+Under each agent's name, a pane shows the tokens its conversation has used and what they would cost: for example `20.4k tokens · ≈ $0.15`. The panel's header adds up its agents, the administrator shows its own, and hovering any of them gives the breakdown (input, cached, output, reasoning).
+
+- **The tokens** are the ones each CLI records about its own session. They keep counting while you talk to an agent. In the background, Gemini reports none.
+- **The cost is an estimate, not a charge.** A plan isn't billed per token, so the app prices the tokens at the list price of the same model on its provider's API (the table in `src/shared/usage.ts`, read on 9 December 2026). Claude Code works out this figure itself when a session closes, and the app then shows Claude Code's. A model with no list price shows its tokens only.
+
 ## Terms of use
 
 Consensus never sees or stores your logins: it runs each provider's unmodified CLI, which signs in through its own flow. What the providers say:
@@ -182,7 +189,7 @@ Consensus is an early alpha.
 src/main/          Electron main process
   agents.ts        one driver per CLI: interactive launch, print-mode flags + output parser
   terminals.ts     real terminals (node-pty) with a headless xterm mirror
-  transcripts.ts   reads finished replies from each CLI's session files
+  transcripts.ts   reads finished replies and token counts from each CLI's session files
   models.ts        model and effort lists from each CLI's local config
   orchestrator.ts  fan-out, seats, stop, administrator
   prompts.ts       panelist prompt, administrator prompt + JSON schema
@@ -191,7 +198,7 @@ src/main/          Electron main process
   quota.ts         plan usage and the signed-in account, as each CLI reports them
   updates.ts       asks the npm registry whether a CLI has a newer version
 src/preload/       typed IPC bridge
-src/shared/        types; estimates.ts pools numeric estimates
+src/shared/        types; estimates.ts pools numeric estimates; usage.ts adds up tokens and prices them
 src/renderer/      React UI (composer with seats, terminals, administrator, matrix, estimates)
 build/             icon (icon.svg → `npm run icon` → icon.png, icon.icns)
 scripts/           icon renderer; node-pty install fix
