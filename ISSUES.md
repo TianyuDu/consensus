@@ -197,3 +197,7 @@ The owner asked again for an `AGENT.md` that links to `CLAUDE.md`; that link exi
 ## #47 Commit and push finished work automatically (done, 2026-12-09)
 
 The owner wants finished work committed, pushed and merged into `main` without being asked each time. Rule 4 in the handoff note and `CLAUDE.md` now say so, and everything done on 2026-12-09 was committed and pushed.
+
+## #48 Say what the app's motivation headline is (done, 2026-12-09)
+
+The owner asked for the app's motivation headline. Nothing carries that name: the composer's headline is "Ask the panel", and the README makes the case with "Any single model has blind spots". Nothing changed.
