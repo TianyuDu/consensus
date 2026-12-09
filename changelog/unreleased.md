@@ -35,3 +35,4 @@ Changes since `v0.1.0-alpha.1` (2026-12-07).
 
 - A handoff note for continuing the work on another machine, and a `CLAUDE.md` that points agent sessions to it. (#14, #20)
 - This changelog folder. (#33)
+- `--hidden` starts the app with its window off screen and out of the Dock, for automated tests. In development, an app that the dev server restarts while you work in another app no longer comes to the front: its window waits out of sight, in its old place, until you switch to the app. Switching back has been tried only with a stand-in for the switch. (#56)

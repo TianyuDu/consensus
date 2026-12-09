@@ -6,8 +6,10 @@ import {
   dialog,
   ipcMain,
   Menu,
+  screen,
   shell,
-  type MenuItemConstructorOptions
+  type MenuItemConstructorOptions,
+  type Rectangle
 } from 'electron'
 import {
   AGENT_IDS,
@@ -24,6 +26,7 @@ import {
   runStatus
 } from '../shared/types'
 import { DRIVERS, driverFor } from './agents'
+import { openDevWindow, type DevWindow } from './devWindow'
 import { agentEnv, commandVersion, which } from './env'
 import { Orchestrator } from './orchestrator'
 import { settleInterrupted, Store } from './store'
@@ -35,6 +38,14 @@ import { isNewer, latestVersion, updateHint } from './updates'
 
 app.setName('Consensus')
 
+/**
+ * `--hidden`: the window is never put on screen and the app stays out of the Dock. A copy started
+ * to test the app runs this way, so it can't appear in front of someone working on the same Mac.
+ * It is driven and looked at over the DevTools protocol.
+ */
+const startHidden = app.commandLine.hasSwitch('hidden')
+if (startHidden) app.dock?.hide()
+
 const RUN_ID = /^[A-Za-z0-9_-]+$/
 
 let mainWindow: BrowserWindow | null = null
@@ -43,6 +54,13 @@ let orchestrator: Orchestrator
 let terminals: TerminalManager
 let settings: Settings
 let agentCache: AgentInfo[] | null = null
+/** Set under `electron-vite dev`: how the window was left, for the app's next restart. */
+let devWindow: DevWindow | null = null
+/** True after a restart that found the app in the background: the window waits out of sight. */
+let quiet = false
+/** Shows the window once it has painted and may be seen. */
+let showWindow: (() => void) | null = null
+let quitting = false
 
 // ---------------------------------------------------------------------------
 // settings
@@ -129,10 +147,37 @@ function send(channel: string, ...args: unknown[]): void {
   if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send(channel, ...args)
 }
 
+/** A remembered place for the window, unless no screen shows it any more. */
+function onScreen(bounds: Rectangle | undefined): Rectangle | undefined {
+  if (!bounds) return undefined
+  const area = screen.getDisplayMatching(bounds).workArea
+  const across = Math.min(bounds.x + bounds.width, area.x + area.width) - Math.max(bounds.x, area.x)
+  const down = Math.min(bounds.y + bounds.height, area.y + area.height) - Math.max(bounds.y, area.y)
+  return across >= 200 && down >= 100 ? bounds : undefined
+}
+
+/** Notes how the window is now, for the app that replaces this one when the dev server restarts it. */
+function noteWindow(): void {
+  if (!devWindow || quitting) return
+  const win = mainWindow && !mainWindow.isDestroyed() ? mainWindow : null
+  devWindow.save({ active: app.isActive(), bounds: win?.getNormalBounds() })
+}
+
+/** The app's user has switched to it: a window that waited out of sight may show. */
+function reveal(): void {
+  if (!quiet) return
+  quiet = false
+  showWindow?.()
+}
+
 function createWindow(): void {
-  mainWindow = new BrowserWindow({
+  // A restart by the dev server puts the window back where it was.
+  const before = devWindow?.before
+  if (devWindow) devWindow.before = null
+  const win = new BrowserWindow({
     width: 1400,
     height: 900,
+    ...onScreen(before?.bounds),
     minWidth: 1000,
     minHeight: 640,
     show: false,
@@ -150,9 +195,22 @@ function createWindow(): void {
     }
   })
 
-  mainWindow.once('ready-to-show', () => mainWindow?.show())
-  mainWindow.on('closed', () => {
+  mainWindow = win
+
+  let painted = false
+  showWindow = () => {
+    if (painted && !startHidden && !quiet && !win.isDestroyed()) win.show()
+  }
+  win.once('ready-to-show', () => {
+    painted = true
+    showWindow?.()
+    noteWindow()
+  })
+  win.on('moved', noteWindow)
+  win.on('resized', noteWindow)
+  win.on('closed', () => {
     mainWindow = null
+    noteWindow()
   })
 
   // Links in answers open in the default browser, never inside the app.
@@ -437,17 +495,32 @@ app.whenReady().then(() => {
     app.dock?.setIcon(devIcon)
   }
 
+  // Restarted by the dev server while its developer was in another app: the window comes back
+  // out of sight, and shows when they switch to this app.
+  devWindow = openDevWindow(app.getPath('temp'))
+  quiet = !!devWindow?.before && !devWindow.before.active
+  app.on('did-become-active', () => {
+    reveal()
+    noteWindow()
+  })
+  app.on('did-resign-active', noteWindow)
+
   registerIpc()
   buildMenu()
   createWindow()
   void detectAgents()
 
   app.on('activate', () => {
+    reveal()
     if (BrowserWindow.getAllWindows().length === 0) createWindow()
   })
 })
 
-app.on('before-quit', () => orchestrator?.stopAll())
+app.on('before-quit', () => {
+  // The windows close next; the note keeps how they were before that.
+  quitting = true
+  orchestrator?.stopAll()
+})
 
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') app.quit()

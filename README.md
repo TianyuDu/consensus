@@ -197,6 +197,7 @@ src/main/          Electron main process
   orchestrator.ts  fan-out, seats, stop, administrator
   prompts.ts       panelist prompt, administrator prompt + JSON schema
   env.ts           login-shell PATH, strips nested Claude Code session vars
+  devWindow.ts     in development, how the window was left, for the dev server's next restart
   store.ts         runs + settings on disk
   quota.ts         plan usage and the signed-in account, as each CLI reports them
   updates.ts       asks the npm registry whether a CLI has a newer version
