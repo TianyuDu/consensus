@@ -213,3 +213,7 @@ The owner wanted a small toggle for a minimalist view that hides the details at 
 ## #51 Put the motivation headline on the GitHub page (done, 2026-12-09)
 
 The owner wants the motivation headline from #48 on the repository's page. The README now carries it right under the title: "Any single model has blind spots. Ask the panel." The header that #49 is building has the same line; the About box is unchanged.
+
+## #52 Tokens used and estimated cost on the panel (done, 2026-12-09)
+
+The owner wanted each agent's card in the folded panel to show the tokens it used and what they would cost. A line under each agent's name now shows both, the panel's header adds up its agents, and the administrator shows its own; the counts are the ones each CLI records about its own session, and runs saved earlier get theirs when they are opened. The cost is an estimate at the providers' API list prices (`src/shared/usage.ts`, read on 2026-12-09), since a plan isn't billed per token; where Claude Code gives its own figure, that one is shown, and the table matches it to the cent. Checked against the session files of three saved panels, with a live Terminals panel run on a stand-in for Claude Code, and with one real print-mode call each to Claude Code and Codex; Kimi in the background is untried, and Gemini reports no tokens there.
