@@ -1,5 +1,7 @@
 # Consensus
 
+### Any single model has blind spots. Ask the panel.
+
 A Mac app that asks a **panel of AI agents** the same question and has an **administrator** collect their answers.
 
 Any single model has blind spots: ask it for the key factors in choosing a PhD program and it may give you 7 of the 10 that matter, in its own order. Consensus sends one question to Claude Code, Codex, Gemini and Kimi side by side (each in its own live terminal, Orca-style), then hands every answer, anonymised as *Panelist A, B, C…*, to an administrator agent. The administrator returns:

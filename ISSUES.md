@@ -201,3 +201,7 @@ The owner wants finished work committed, pushed and merged into `main` without b
 ## #48 Say what the app's motivation headline is (done, 2026-12-09)
 
 The owner asked for the app's motivation headline. Nothing carries that name: the composer's headline is "Ask the panel", and the README makes the case with "Any single model has blind spots". Nothing changed.
+
+## #51 Put the motivation headline on the GitHub page (done, 2026-12-09)
+
+The owner wants the motivation headline from #48 on the repository's page. The README now carries it right under the title: "Any single model has blind spots. Ask the panel." The header that #49 is building has the same line; the About box is unchanged.
