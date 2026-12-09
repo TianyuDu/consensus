@@ -202,6 +202,10 @@ The owner wants finished work committed, pushed and merged into `main` without b
 
 The owner asked for the app's motivation headline. Nothing carries that name: the composer's headline is "Ask the panel", and the README makes the case with "Any single model has blind spots". Nothing changed.
 
+## #49 Furnish the GitHub page and publish it (in progress, 2026-12-09)
+
+The owner wants the repository's page on GitHub furnished a bit more, then published. The README now opens with the icon, badges and links, shows three pictures retaken in the new look (the panel, the whole matrix and the estimates chart), lists the example questions and says what the alpha download lacks; the About box has topics. Still open: the repository is private on GitHub, so nobody else sees the page until the owner says to make it public.
+
 ## #50 A minimal view (done, 2026-12-09)
 
 The owner wanted a small toggle for a minimalist view that hides the details at the top right. An eye button at the right of the toolbar (⇧⌘M) now hides what sits at the right of each header (status words, timers, labels, switches and buttons) until the pointer or keyboard focus reaches that header; waiting agents and failures stay visible. Checked in the app with hand-made panels.

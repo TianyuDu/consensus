@@ -1,8 +1,22 @@
+<div align="center">
+
+<img src="build/icon.png" width="112" alt="The Consensus app icon">
+
 # Consensus
 
 ### Any single model has blind spots. Ask the panel.
 
 A Mac app that asks a **panel of AI agents** the same question and has an **administrator** collect their answers.
+
+[![Status: alpha](https://img.shields.io/badge/status-alpha-orange)](#download)
+[![Platform: macOS](https://img.shields.io/badge/platform-macOS-lightgrey)](#requirements)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+
+[Download](#download) · [What to ask](#what-to-ask) · [Setting up a panel](#setting-up-a-panel) · [How a panel runs](#how-a-panel-runs) · [Safety](#safety) · [Terms of use](#terms-of-use)
+
+</div>
+
+![Three agents answering one question side by side, with the administrator waiting below](docs/panel.png)
 
 Any single model has blind spots: ask it for the key factors in choosing a PhD program and it may give you 7 of the 10 that matter, in its own order. Consensus sends one question to Claude Code, Codex, Gemini and Kimi side by side (each in its own live terminal, Orca-style), then hands every answer, anonymised as *Panelist A, B, C…*, to an administrator agent. The administrator returns:
 
@@ -13,9 +27,28 @@ Any single model has blind spots: ask it for the key factors in choosing a PhD p
 
 The agents are the official command-line tools running on your Mac with your own logins. There are no API keys and no server.
 
-![Agents answering side by side](docs/panel.png)
+## What it looks like
+
+**The matrix.** One row per factor and one column per model. A cell holds the rank that model gave the factor, and a faint dash means the model didn't mention it. Rows are grouped by how many models raised the factor.
 
 ![The administrator's factor × model matrix](docs/matrix.png)
+
+**Estimates.** For a question that asks for numbers, each bar is one model's 80% range, with a dot at its most likely value. The shaded band marks the values inside every model's range, and the Pooled row mixes the ranges.
+
+![Each model's range for three quantities, with the pooled range](docs/estimates.png)
+
+## What to ask
+
+Consensus suits questions where a second and a third opinion are worth having. These are the examples under the question box:
+
+| Example | Asks for | Shown as |
+|---|---|---|
+| What are the most important factors when choosing a PhD program? | a ranking | the matrix |
+| Rank Python, Rust, Go and TypeScript as a first language for a new backend team. | a ranking | the matrix |
+| On a scale of 1 to 10, how risky is it to deploy to production on a Friday afternoon? | a number | estimates |
+| How many hours does it take to LoRA fine-tune a 1B-parameter model on an RTX 4090, an A100 and an M4 Max? | numbers | estimates |
+
+Turn **web search** on when the answer depends on recent facts, and choose a **folder** to ask about a project of your own (see [Setting up a panel](#setting-up-a-panel)).
 
 ## Requirements
 
@@ -32,6 +65,8 @@ The agents are the official command-line tools running on your Mac with your own
 ## Download
 
 An early alpha for Apple Silicon Macs is on the [Releases](https://github.com/TianyuDu/consensus/releases) page. Open the `.dmg` and drag Consensus to Applications.
+
+The download is `v0.1.0-alpha.1`, from 2026-12-07. This page describes `main`, which has moved on since: estimates, the folder chip, Gemini through `agy`, the new look and a fix for Codex panes that never finished are not in the download yet. [`changelog/unreleased.md`](changelog/unreleased.md) lists everything that has changed. To use it now, build the app from source (below).
 
 The app isn't notarised by Apple yet, so macOS blocks it the first time. Try to open it once, then go to **System Settings → Privacy & Security** and click **Open Anyway**. If macOS instead says the app is damaged, run `xattr -dr com.apple.quarantine /Applications/Consensus.app` in Terminal.
 
@@ -133,6 +168,14 @@ Distributing Consensus to others as a product raises further questions (for exam
 - Every model, the administrator included, can make mistakes. Hover a matrix cell, or turn on *Show notes*, to see what each model actually said.
 - The pooled range treats the models as independent experts, but they learned from overlapping data. Read the spread as how far the panel disagrees, not as the probability of each value.
 
+## Status and feedback
+
+Consensus is an early alpha.
+
+- [`changelog/unreleased.md`](changelog/unreleased.md): what has changed since the last release.
+- [`ISSUES.md`](ISSUES.md): every request so far with its status, including what is planned.
+- Found a bug, or missing something? [Open an issue](https://github.com/TianyuDu/consensus/issues).
+
 ## Project layout
 
 ```
@@ -145,11 +188,15 @@ src/main/          Electron main process
   prompts.ts       panelist prompt, administrator prompt + JSON schema
   env.ts           login-shell PATH, strips nested Claude Code session vars
   store.ts         runs + settings on disk
+  quota.ts         plan usage and the signed-in account, as each CLI reports them
+  updates.ts       asks the npm registry whether a CLI has a newer version
 src/preload/       typed IPC bridge
 src/shared/        types; estimates.ts pools numeric estimates
 src/renderer/      React UI (composer with seats, terminals, administrator, matrix, estimates)
 build/             icon (icon.svg → `npm run icon` → icon.png, icon.icns)
 scripts/           icon renderer; node-pty install fix
+docs/              the pictures on this page
+changelog/         what changed since the last release
 ISSUES.md          one short issue per request
 ```
 
