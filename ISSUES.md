@@ -229,3 +229,7 @@ The owner approved putting the headline from #51 in the repository's About box t
 ## #55 Seats of one CLI that share a folder follow their own conversation (done, 2026-12-09)
 
 Found while checking #52: when two Codex, Kimi or Gemini seats run in a folder the owner chose, they send the same prompt from the same folder, so the app could attach a seat to the other seat's conversation and credit its answer and tokens to the wrong model; a second Gemini seat could be left without an answer. The owner asked for the fix. In terminals those seats now start one at a time: the next one starts once the one ahead has been matched to its conversation, and its pane says which seat it waits for. Reproduced, then checked, with stand-ins for Codex and Kimi in a test copy of the app, and for Gemini against made-up session files; no real panel has been run with it yet.
+
+## #56 Keep windows off the screen the owner is looking at (in progress, 2026-12-09)
+
+The owner works on the same Mac while agents test, and asked that every agent be told: the app's window must not pop up on the screen they are looking at, because it pulls them out of their other work. Two things did that today: test copies of the app, which agents launched in front of them some fifty times, and the dev app, which comes back in front each time a change to the main process lands.
