@@ -225,3 +225,7 @@ The owner wanted a consensus score that tells the user how far the panel agrees,
 ## #54 Lead the About box with the motivation headline (done, 2026-12-09)
 
 The owner approved putting the headline from #51 in the repository's About box too. Its description now reads "Any single model has blind spots. Ask the panel. A Mac app that asks a panel of AI agents the same question and has an administrator collect their answers." This is a setting on GitHub, so no file changed.
+
+## #55 Seats of one CLI that share a folder follow their own conversation (done, 2026-12-09)
+
+Found while checking #52: when two Codex, Kimi or Gemini seats run in a folder the owner chose, they send the same prompt from the same folder, so the app could attach a seat to the other seat's conversation and credit its answer and tokens to the wrong model; a second Gemini seat could be left without an answer. The owner asked for the fix. In terminals those seats now start one at a time: the next one starts once the one ahead has been matched to its conversation, and its pane says which seat it waits for. Reproduced, then checked, with stand-ins for Codex and Kimi in a test copy of the app, and for Gemini against made-up session files; no real panel has been run with it yet.
