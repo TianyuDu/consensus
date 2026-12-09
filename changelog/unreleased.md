@@ -5,7 +5,7 @@ Changes since `v0.1.0-alpha.1` (2026-12-07).
 ## Added
 
 - **Collapsible agent panes.** Fold a pane down to its header, or all of them with "Collapse all". Answered panes fold by themselves once a panel has finished. (#36)
-- **A banner when an agent waits for you.** A trust or permission prompt is named at the top of the panel, with a button that jumps to that agent's terminal. Not yet seen with a real prompt. (#37)
+- **A banner when an agent waits for you.** A trust or permission prompt is named at the top of the panel, with a button that jumps to that agent's terminal. (#37)
 - **Estimates as a spread.** For a question that asks for numbers (speeds, times, costs), each model gives a low, a most likely and a high value with its assumptions. A new Estimates section, above the matrix, draws every model's range, the values inside every model's range and a pooled range, with a table view, the assumptions and "Copy as Markdown". Tried with a live Background panel; not yet with a Terminals panel. (#25)
 - **Gemini in terminals, through `agy`.** The Gemini seat runs Google's Antigravity CLI (`agy`) interactively, like the other agents, and falls back to the Gemini CLI (`gemini`) on a Mac without `agy`. Still beta: no full panel has been run with it in the app. (#15, #22, #27)
 - **A folder for the agents.** A folder chip on the composer lets the panelists run in a folder you choose and read its files, without changing them. With no folder they run in empty folders, as before. Tried with live Background panels; the folder dialog and Terminals mode haven't been tried by hand. (#31)
@@ -16,6 +16,7 @@ Changes since `v0.1.0-alpha.1` (2026-12-07).
 
 ## Changed
 
+- **A new look.** The question is now the page's headline, and the administrator's summary reads like a short report; both are set in a serif face. The rest of the window is black, white and grey, so the four agent colours are the only colours on screen. The matrix is drawn like a printed table and grouped by how many models raised each factor, and "not mentioned" is a faint dash instead of a red cell. On a wide window the summary sits beside the matrix, and a folded panel shows as a compact roster. (#19)
 - Gemini's seat menu lists the models `agy` offers your account, each with its own effort choices, instead of only a text box. No panel has been run from the app with a chosen Gemini model yet. (#40, #41)
 - The example questions under the question box are now four: two that ask for a ranking and two that ask for numbers (a 1-to-10 score and a time estimate). (#39, #42)
 - The chip under the question box reads "Web search on" or "Web search off"; it used to read "Research" or "Knowledge". (#17)

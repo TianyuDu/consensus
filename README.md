@@ -5,7 +5,7 @@ A Mac app that asks a **panel of AI agents** the same question and has an **admi
 Any single model has blind spots: ask it for the key factors in choosing a PhD program and it may give you 7 of the 10 that matter, in its own order. Consensus sends one question to Claude Code, Codex, Gemini and Kimi side by side (each in its own live terminal, Orca-style), then hands every answer, anonymised as *Panelist A, B, C…*, to an administrator agent. The administrator returns:
 
 - a **summary** that leads with what the models agree on, then what only some raised, then where they disagree;
-- a **factor × model matrix**: one row per factor, one column per model, each cell showing the rank that model gave it, or a red **—** when the model missed it;
+- a **factor × model matrix**: one row per factor, one column per model, each cell showing the rank that model gave it, or a faint **—** when the model did not mention it. Rows are grouped by how many models raised the factor: all, some or one;
 - for a question that asks for numbers (speeds, times, costs), **estimates as a spread** rather than one number: each model's range and most likely value, the values inside every model's range, and the panel's pooled range;
 - **disagreements**, points **only one model raised**, and points **every model missed** (kept separate, so the matrix stays faithful to the panel).
 

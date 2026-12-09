@@ -45,7 +45,6 @@
   --shadow-m: 0 1px 2px rgba(0, 0, 0, 0.04), 0 6px 24px rgba(0, 0, 0, 0.045);
   --shadow-pop: 0 0 0 1px rgba(0, 0, 0, 0.03), 0 14px 40px rgba(0, 0, 0, 0.16);
   --sidebar-tint: rgba(244, 244, 247, 0.5);
-  --terminal: #17181d;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -78,7 +77,6 @@
     --shadow-m: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 28px rgba(0, 0, 0, 0.28);
     --shadow-pop: 0 0 0 1px rgba(255, 255, 255, 0.06), 0 16px 44px rgba(0, 0, 0, 0.55);
     --sidebar-tint: rgba(28, 28, 31, 0.55);
-    --terminal: #131417;
   }
 }
 
@@ -262,7 +260,7 @@ code,
 /* ----------------------------------------------------------------- sidebar */
 
 .sidebar {
-  width: 252px;
+  width: 256px;
   flex: none;
   display: flex;
   flex-direction: column;
@@ -504,9 +502,14 @@ kbd {
 
 .agent-list-name {
   flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .agent-list-version {
+  flex: none;
   color: var(--text-3);
   font: 10.5px var(--mono);
   font-variant-numeric: tabular-nums;
@@ -755,20 +758,24 @@ kbd {
   font-size: 12.5px;
 }
 
+/* A row with an update tag has no room for the version too; the tag's tooltip names the new one. */
+.agent-list-row:has(.update-tag) .agent-list-version {
+  display: none;
+}
+
 /* A newer version of an agent CLI is available (sidebar). */
 .update-tag {
   display: inline-flex;
+  flex: none;
   align-items: center;
   gap: 3px;
   padding: 0 5px;
   border-radius: 4px;
   box-shadow: inset 0 0 0 1px var(--border-strong);
   color: var(--text-2);
-  font-size: 9.5px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  line-height: 15px;
-  text-transform: uppercase;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 16px;
   white-space: nowrap;
   cursor: help;
 }
@@ -784,7 +791,7 @@ kbd {
 
 .composer {
   width: 100%;
-  max-width: 760px;
+  max-width: 800px;
   display: flex;
   flex-direction: column;
   gap: 22px;
@@ -817,6 +824,7 @@ kbd {
 }
 
 .composer-card {
+  position: relative;
   padding: 16px 14px 12px;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-l);
@@ -1026,7 +1034,15 @@ kbd {
   background: var(--agent);
 }
 
+/* The last row leaves room for the send button, which stays in the card's corner. */
+.composer-card > .composer-row:last-child {
+  padding-right: 44px;
+}
+
 .send {
+  position: absolute;
+  right: 12px;
+  bottom: 11px;
   display: grid;
   place-items: center;
   width: 34px;
@@ -1421,6 +1437,12 @@ kbd {
 .pane.collapsed .pane-head {
   min-height: 40px;
   border-bottom: none;
+}
+
+/* A fully folded panel drops the word "Answered": the check and the time say it. */
+.panes.all-collapsed .pill-done {
+  gap: 0;
+  font-size: 0;
 }
 
 /* Folded panes keep only who answered and how it went. */
@@ -1847,7 +1869,7 @@ kbd {
 /* The report is the one raised sheet on the page. */
 .admin {
   margin-top: 28px;
-  overflow: hidden;
+  overflow: clip;
   border: 1px solid var(--border);
   border-radius: var(--radius-l);
   background: var(--surface);
@@ -1949,6 +1971,45 @@ kbd {
 
 .admin-body {
   padding: 22px 28px 32px;
+  container-type: inline-size;
+}
+
+/* The first data section follows the summary under a rule; alone, it starts the report. */
+.report.no-text .report-data > .section-title:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: none;
+}
+
+/* On a wide window the summary sits beside the data, and the three lists of
+   differences stand in columns. */
+@container (min-width: 1240px) {
+  .report:not(.no-text) {
+    display: grid;
+    grid-template-columns: minmax(320px, 27%) minmax(0, 1fr);
+    column-gap: 48px;
+    align-items: start;
+  }
+
+  .report:not(.no-text) .report-data > .section-title:first-child {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: none;
+  }
+
+  .insights {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    column-gap: 48px;
+  }
+
+  .admin .insights .section-title {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: none;
+  }
 }
 
 .admin-note {
@@ -2007,7 +2068,15 @@ kbd {
 }
 
 .admin .section-title svg {
+  display: none;
+}
+
+.title-note {
+  align-self: flex-end;
+  padding-bottom: 3px;
   color: var(--text-3);
+  font: 12px var(--font);
+  letter-spacing: 0;
 }
 
 .insights .section-title:first-child {
@@ -2139,7 +2208,7 @@ table.matrix {
   position: sticky;
   left: 0;
   z-index: 1;
-  min-width: 240px;
+  min-width: 220px;
   max-width: 420px;
   padding-left: 2px;
   background: var(--surface);
@@ -2161,25 +2230,30 @@ table.matrix {
 }
 
 .tier-count {
-  margin-left: 7px;
-  font-weight: 500;
+  margin-left: 8px;
+  font-weight: 400;
   font-variant-numeric: tabular-nums;
 }
 
+/* A column head: the agent's dot and name, with its model on a line of its own. */
 .col-head {
-  display: inline-flex;
+  display: inline-grid;
+  grid-template-columns: auto auto;
   align-items: center;
-  gap: 6px;
+  justify-content: center;
+  gap: 1px 6px;
   color: var(--text);
 }
 
 .col-detail {
+  grid-column: 1 / -1;
   color: var(--text-3);
   font: 500 10.5px var(--mono);
+  text-align: center;
 }
 
 .agent-col {
-  min-width: 104px;
+  min-width: 92px;
 }
 
 .num-col {

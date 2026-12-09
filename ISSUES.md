@@ -82,9 +82,9 @@ The chip under the question box read "Research" or "Knowledge". It now reads "We
 
 Requested by the owner; the scope is still to be defined. The composer already restores the last seats and administrator.
 
-## #19 Improve the app's look with Mythos (in progress, 2026-12-09)
+## #19 Improve the app's look with Mythos (done, 2026-12-09)
 
-A visual design pass on the app, done with the Claude Mythos model.
+A visual design pass, done with the Claude Mythos model: black, white and grey chrome so the four agent colours are the only hues, a serif face for the question and the administrator's report, a matrix ruled like a printed table and grouped by how many models raised each factor, fewer boxes and pills, and a two-column report on wide windows. Checked in the app in light and dark, at the smallest and at wide window sizes, with hand-made panels and one live terminal pane. The README screenshots predate it.
 
 ## #20 Log every request in ISSUES.md (done, 2026-12-08)
 
@@ -156,7 +156,7 @@ Each agent pane can fold down to its header, and "Collapse all" folds them toget
 
 ## #37 Flag agents that wait for the owner (done, 2026-12-09)
 
-When an agent shows a trust or permission prompt, a banner at the top of the panel now names it and jumps to its terminal, and its pane gets a highlighted border and never folds. The detection itself is unchanged; the banner has not been seen with a real prompt yet.
+When an agent shows a trust or permission prompt, a banner at the top of the panel now names it and jumps to its terminal, and its pane gets a highlighted border and never folds. The detection itself is unchanged. Seen working with Claude Code's folder-trust prompt.
 
 ## #38 Hide the sidebar and the History list (done, 2026-12-09)
 

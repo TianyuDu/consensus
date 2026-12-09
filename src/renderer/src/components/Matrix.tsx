@@ -38,6 +38,11 @@ function tierLabel(tier: Tier, total: number): string {
   return tier === 'one' ? 'Raised by one model' : 'Raised by some models'
 }
 
+function tierCount(factors: MatrixFactor[], tier: Tier, total: number): string {
+  const n = factors.filter((f) => tierOf(stats(f).covered, total) === tier).length
+  return `${n} factor${n === 1 ? '' : 's'}`
+}
+
 /** Columns in panel order (not label order), limited to panelists the administrator saw. */
 export function matrixColumns(run: Run, panelists: string[]): Column[] {
   const bySeat = new Map<string, string>()
@@ -124,9 +129,7 @@ export function Matrix({ report, run, panelists }: { report: AdminReport; run: R
                     <tr className="tier">
                       <th colSpan={columns.length + 3} scope="rowgroup">
                         {tierLabel(tier, columns.length)}
-                        <span className="tier-count">
-                          {report.factors.filter((f) => tierOf(stats(f).covered, columns.length) === tier).length}
-                        </span>
+                        <span className="tier-count">{tierCount(report.factors, tier, columns.length)}</span>
                       </th>
                     </tr>
                   )}

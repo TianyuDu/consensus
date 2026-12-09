@@ -221,26 +221,29 @@ export function AdminPanel({ run, agents, now }: Props) {
             </button>
           </div>
 
+          {/* On a wide window the summary sits beside the data; otherwise above it. */}
           {tab === 'overview' && (
-            <>
+            <div className={`report ${report.summary_markdown ? '' : 'no-text'}`}>
               {report.summary_markdown && (
-                <div className="summary">
+                <div className="summary report-text">
                   <Markdown text={deanonymize(report.summary_markdown, run)} />
                 </div>
               )}
-              {estimates.length > 0 && (
-                <>
-                  <h3 className="section-title">Estimates</h3>
-                  <Estimates estimates={estimates} run={run} panelists={admin.panelists} />
-                </>
-              )}
-              {(report.factors.length > 0 || estimates.length === 0) && (
-                <>
-                  <h3 className="section-title">Factor × model matrix</h3>
-                  <Matrix report={report} run={run} panelists={admin.panelists} />
-                </>
-              )}
-            </>
+              <div className="report-data">
+                {estimates.length > 0 && (
+                  <>
+                    <h3 className="section-title">Estimates</h3>
+                    <Estimates estimates={estimates} run={run} panelists={admin.panelists} />
+                  </>
+                )}
+                {(report.factors.length > 0 || estimates.length === 0) && (
+                  <>
+                    <h3 className="section-title">Factor × model matrix</h3>
+                    <Matrix report={report} run={run} panelists={admin.panelists} />
+                  </>
+                )}
+              </div>
+            </div>
           )}
 
           {tab === 'disagreements' && (
@@ -287,7 +290,7 @@ export function AdminPanel({ run, agents, now }: Props) {
               {report.admin_additions.length > 0 && (
                 <>
                   <h3 className="section-title">
-                    <Lightbulb size={14} /> Missed by every model (added by the administrator)
+                    <Lightbulb size={14} /> Missed by every model <span className="title-note">added by the administrator</span>
                   </h3>
                   <ul className="cards additions">
                     {report.admin_additions.map((a, i) => (
