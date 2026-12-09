@@ -221,3 +221,7 @@ The owner wanted each agent's card in the folded panel to show the tokens it use
 ## #53 A consensus score on the administrator's report (done, 2026-12-09)
 
 The owner wanted a consensus score that tells the user how far the panel agrees, perhaps reported by the administrator. The administrator now rates agreement from 0 to 100 on a fixed scale of five levels and gives its reason in a sentence, and the report opens with that score beside counts the app takes from the matrix and the estimates itself, as a check on it. Checked offline, with hand-made panels in the app, and with ten live administrator runs in the background: Claude Code rated a panel that agrees 92 and one that splits 8, while on one saved panel of six answers it gave 74 and Codex 91, so scores compare only within one administrator; terminal mode, Kimi and Gemini as administrator are untried.
+
+## #54 Lead the About box with the motivation headline (done, 2026-12-09)
+
+The owner approved putting the headline from #51 in the repository's About box too. Its description now reads "Any single model has blind spots. Ask the panel. A Mac app that asks a panel of AI agents the same question and has an administrator collect their answers." This is a setting on GitHub, so no file changed.
