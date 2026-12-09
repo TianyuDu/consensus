@@ -60,7 +60,10 @@ export function SettingsSheet({ settings, agents, onClose, onSaved }: Props) {
                 onChange={() => setDraft((d) => ({ ...d, runMode: 'terminal' }))}
               />
               <span>
-                <strong>In terminals</strong> (recommended)
+                <span className="option-title">
+                  <strong>In terminals</strong>
+                  <span className="tag">recommended</span>
+                </span>
                 <span className="muted small">
                   Each CLI runs interactively in its own terminal in the window, the way you would use it yourself. You can
                   watch it, answer its prompts and keep chatting. Answers are read from the CLIs&rsquo; own session files.

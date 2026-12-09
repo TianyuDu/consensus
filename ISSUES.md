@@ -65,3 +65,135 @@ Publish a downloadable build as a GitHub pre-release, `v0.1.0-alpha.1`: an ad-ho
 ## #14 Handoff note for another machine (done, 2026-12-08)
 
 A single dated note, `agent_memory/2026-12-08-handoff.md`, lets an agent on another machine continue the work. It covers where things stand, the owner's rules, setup, how the code fits together, how to check changes, the release steps, lessons learned and the feature ideas still waiting for a decision.
+
+## #15 Run Gemini in terminal mode (in progress, 2026-12-08)
+
+Gemini could only join a panel in Background mode, so the Terminals default greyed it out. It now starts interactively with the question as its first message (`--session-id`, `--prompt-interactive`), and its answer is read from its session file once its screen shows it has finished. Built from Gemini CLI 0.46's source and checked offline; a live run is still to come. Since #22 this is the fallback for machines without `agy`.
+
+## #16 Make research mode more reliable (planned, 2026-12-08)
+
+Codex's web searches can time out, for example when its code-mode host isn't installed, and it then answers from knowledge without saying so. A TODO marks the spot in `src/main/agents.ts`.
+
+## #17 Say plainly what the Research chip does (done, 2026-12-08)
+
+The chip under the question box read "Research" or "Knowledge". It now reads "Web search on" or "Web search off".
+
+## #18 Remember configurations (planned, 2026-12-08)
+
+Requested by the owner; the scope is still to be defined. The composer already restores the last seats and administrator.
+
+## #19 Improve the app's look with Mythos (in progress, 2026-12-09)
+
+A visual design pass on the app, done with the Claude Mythos model.
+
+## #20 Log every request in ISSUES.md (done, 2026-12-08)
+
+Every request the developer makes is logged here, even small ones. A new `CLAUDE.md` tells every agent session to do so.
+
+## #21 Set up and build the app on this Mac (done, 2026-12-08)
+
+Installed the dependencies from the lockfile and checked that typecheck and build pass and that node-pty spawns under Electron. Then packaged `dist/mac-arm64/Consensus.app` for the owner to test.
+
+## #22 Run Gemini through `agy` (in progress, 2026-12-08)
+
+On this Mac the owner uses Gemini through `agy` (Google's Antigravity CLI, 1.5.27), not the `gemini` CLI that #15 was built for. The Gemini seat now runs `agy` and falls back to `gemini` only when `agy` isn't installed. Its reply is read from agy's transcript, and that reader was checked against a real agy run; a full run in the app is still to come.
+
+## #23 Fix Codex hanging (done, 2026-12-09)
+
+Codex's pane kept running after Codex had answered (23 s in the LoRA panel, 4 s in a "testing" panel). Codex 0.174 records the owner's `AGENTS.md` instructions as the first user message in its session file; the reader compared only that message with the question, so it never recognised the file. It now checks every user message. Checked against the real session file of the failed run; a new panel in the app is still to come.
+
+## #24 Default to a full panel across providers (planned, 2026-12-08)
+
+With no saved setup, the composer should start with a full panel: each installed provider's agent offerings (for example several models per provider), not one seat per CLI.
+
+## #25 Show numeric answers as a distribution (done, 2026-12-09)
+
+For a question that asks for numbers (speeds, times, costs), the consensus is now a spread rather than one number: each panelist gives a low, likely and high value with its assumptions, or says it has none, and the administrator lines them up by quantity, copying the panelists' numbers. The app pools them itself (no model call) and draws each model's range, the values inside every range and the pooled range, above the matrix. Checked offline, with a hand-made run and with one live background panel (Claude Code and Codex); terminal mode parses the same way but hasn't had a live run.
+
+## #26 List the open issues (done, 2026-12-09)
+
+The owner asked for the issues still to do. Listed the seven open ones (#15, #16, #18, #19, #22, #23, #24) and the one TODO in the code, which belongs to #16.
+
+## #27 Prefer `agy` for the Gemini seat (done, 2026-12-09)
+
+The owner confirmed `agy` as the preferred Gemini command. This is how #22 already works: the seat runs `agy` whenever it is installed and uses `gemini` only when it is not, unless a command path is set for Gemini in Settings. No code change was needed.
+
+## #28 Run the app locally with live updates (done, 2026-12-09)
+
+The owner wants a copy running on this Mac that picks up new code without a manual restart. Started it in development mode with `npm run dev -- --watch`: screen changes appear at once, and changes to the main process restart the app by themselves.
+
+## #29 Keep the BETA tag on a seated agent (done, 2026-12-09)
+
+The BETA tag on Gemini disappeared once it was given a seat, because only unseated chips drew it. Seat chips now show it too, and their tooltip carries the agent's caveat.
+
+## #30 Show Claude Code's weekly Fable limit (in progress, 2026-12-09)
+
+The owner wants the sidebar to show Claude Code's weekly Fable limit next to the overall week. Claude Code 2.1 passes only the 5-hour and 7-day limits to its status line, with no per-model limit, and the app may not read login tokens to ask for it. The reader now shows any extra window Claude Code passes (for example `seven_day_fable` as "Week (Fable)"); getting the number today needs another source, such as reading `/usage` from a Claude terminal, which is the owner's call. Tried on 2026-12-09: `/usage` lists "Current session" and "Current week (all models)" only; no Fable line. Its per-model breakdown was unavailable at the time (rate limited), so one more look is needed before building a reader.
+
+## #31 Choose the folder the agents run in (done, 2026-12-09)
+
+A folder chip on the composer opens the system's folder dialog, like the picker in Claude Code and Codex. The panelists then run in that folder and may read its files, without changing them; with no folder they run in empty folders, as before. Checked with live background panels (Claude Code and Codex each read a test file and left the folder unchanged); the dialog itself and terminal mode haven't been tried by hand.
+
+## #32 Show each agent's signed-in account in the sidebar (done, 2026-12-09)
+
+The sidebar now shows who each CLI is signed in as, under its name, asked from the CLI itself: `claude auth status`, Codex's app server (`account/read`) and Kimi's local server (a nickname, since Kimi signs in by phone). `agy` has no command that reports its account, so Gemini shows none. Checked from a script and in the app on a test profile.
+
+## #33 Keep a changelog for release notes (done, 2026-12-09)
+
+A new `changelog/` folder logs what changed in the app, for writing release notes. `unreleased.md` lists everything since `v0.1.0-alpha.1` under Added, Changed and Fixed, with issue numbers; `README.md` there says how to add an entry and what to do at a release. `CLAUDE.md` now tells every session to add an entry when a change lands.
+
+## #34 Link `AGENT.md` to `CLAUDE.md` (done, 2026-12-09)
+
+`AGENT.md` is now a symbolic link to `CLAUDE.md`, so agents that look for that name read the same rules.
+
+## #35 Delete a panel from the history list (done, 2026-12-09)
+
+The owner asked for a way to delete previous conversations and where they are stored. Each history entry now shows a delete button on hover; it asks first, then removes the saved panel. Typechecked, not yet tried in the app.
+
+## #36 Collapse agent panes (done, 2026-12-09)
+
+Each agent pane can fold down to its header, and "Collapse all" folds them together. Panes of agents that answered fold by themselves once the panel has finished, so the summary comes first. Checked in the app with a finished panel only.
+
+## #37 Flag agents that wait for the owner (done, 2026-12-09)
+
+When an agent shows a trust or permission prompt, a banner at the top of the panel now names it and jumps to its terminal, and its pane gets a highlighted border and never folds. The detection itself is unchanged; the banner has not been seen with a real prompt yet.
+
+## #38 Hide the sidebar and the History list (done, 2026-12-09)
+
+The owner wants the side panel hideable, and the History list inside it hideable on its own. The sidebar now hides with a button at its top or ⌘B and comes back from a toolbar button; clicking "History" folds the list. Both are remembered. Typecheck passes; not yet tried in the app.
+
+## #39 More varied example questions (done, 2026-12-09)
+
+The three example questions under the question box all asked for ranked factors. They are now one factors question, one that asks for numbers (which shows the estimates view) and one judgement call where models may disagree.
+
+## #40 List Gemini's models in the seat menu (done, 2026-12-09)
+
+Gemini's seat menu offered only "Default" and a text box, because the app had no model list for it. It now asks `agy` (`agy models`) and lists what it reports; the effort is part of each model's name. Checked that the list reaches the app, not yet by running a panel with a chosen model.
+
+## #41 Choose Gemini's model and effort separately (done, 2026-12-09)
+
+Gemini's seat menu listed every model and effort pair as one entry (20 rows). It now lists each model once, with its efforts in the Effort section, like the other agents; `agy` takes the two as separate flags. Checked the grouping and the flags with `agy`; the menu has not been looked at in the window.
+
+## #42 Examples: some rankings, some numbers (done, 2026-12-09)
+
+The owner wants the example questions split between ones that ask for a ranking and ones that ask for a number or score. There are now four: two rankings, a 1-to-10 score and a time estimate.
+
+## #43 Tag agents that have an update (done, 2026-12-09)
+
+The sidebar now shows an "update" tag next to an agent's version when a newer one is published; its tooltip gives the new version and the command to install it. The latest versions come from the public npm registry (package name only), so Gemini through `agy`, which isn't on npm, is never tagged. Checked the lookup and comparison; the tag has not been looked at in the window.
+
+## #44 Reword the update tag (done, 2026-12-09)
+
+The tag now reads "Update available" and carries a question mark; hovering it says the update has to be run in a terminal and gives the command. Not yet looked at in the window.
+
+## #45 Keep the changelog rule in `CLAUDE.md` (done, 2026-12-09)
+
+The owner asked that `CLAUDE.md` tell every session to record added features in a changelog. The rule was already there, added with #33, so nothing changed.
+
+## #46 Link `AGENTS.md` to `CLAUDE.md` too (done, 2026-12-09)
+
+The owner asked again for an `AGENT.md` that links to `CLAUDE.md`; that link exists since #34. Added `AGENTS.md` as a second link, because Codex and several other agents read that name.
+
+## #47 Commit and push finished work automatically (done, 2026-12-09)
+
+The owner wants finished work committed, pushed and merged into `main` without being asked each time. Rule 4 in the handoff note and `CLAUDE.md` now say so, and everything done on 2026-12-09 was committed and pushed.

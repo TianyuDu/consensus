@@ -1,0 +1,32 @@
+# Unreleased
+
+Changes since `v0.1.0-alpha.1` (2026-12-07).
+
+## Added
+
+- **Collapsible agent panes.** Fold a pane down to its header, or all of them with "Collapse all". Answered panes fold by themselves once a panel has finished. (#36)
+- **A banner when an agent waits for you.** A trust or permission prompt is named at the top of the panel, with a button that jumps to that agent's terminal. Not yet seen with a real prompt. (#37)
+- **Estimates as a spread.** For a question that asks for numbers (speeds, times, costs), each model gives a low, a most likely and a high value with its assumptions. A new Estimates section, above the matrix, draws every model's range, the values inside every model's range and a pooled range, with a table view, the assumptions and "Copy as Markdown". Tried with a live Background panel; not yet with a Terminals panel. (#25)
+- **Gemini in terminals, through `agy`.** The Gemini seat runs Google's Antigravity CLI (`agy`) interactively, like the other agents, and falls back to the Gemini CLI (`gemini`) on a Mac without `agy`. Still beta: no full panel has been run with it in the app. (#15, #22, #27)
+- **A folder for the agents.** A folder chip on the composer lets the panelists run in a folder you choose and read its files, without changing them. With no folder they run in empty folders, as before. Tried with live Background panels; the folder dialog and Terminals mode haven't been tried by hand. (#31)
+- **Signed-in accounts in the sidebar.** Under each agent's name the sidebar shows the account it is signed in as, as the CLI itself reports it: an email for Claude Code and Codex, a nickname for Kimi. Gemini shows none, because `agy` doesn't report its account. If an API key is set in the shell, the Claude Code usage tooltip warns that Claude Code may use the key instead of the plan. (#32)
+- **Delete from the history list.** Hover a panel in the sidebar's history and click the bin to delete it, without opening it first. It asks before deleting. Not yet tried in the app. (#35)
+- **Hide the sidebar, or just the history.** A button at the top of the sidebar (or ⌘B) hides it and gives the panel the full window; a button in the toolbar brings it back. Click "History" to fold the list of past panels. Both are remembered. Not yet tried in the app. (#38)
+- **An "Update available" tag in the sidebar** next to an agent whose CLI has a newer version. Hover its question mark for the command to run in a terminal. Gemini through `agy` is not checked. Not yet looked at in the window. (#43, #44)
+
+## Changed
+
+- Gemini's seat menu lists the models `agy` offers your account, each with its own effort choices, instead of only a text box. No panel has been run from the app with a chosen Gemini model yet. (#40, #41)
+- The example questions under the question box are now four: two that ask for a ranking and two that ask for numbers (a 1-to-10 score and a time estimate). (#39, #42)
+- The chip under the question box reads "Web search on" or "Web search off"; it used to read "Research" or "Knowledge". (#17)
+- The sidebar shows any extra usage limit Claude Code reports, such as a per-model weekly limit. Claude Code 2.1 reports none, so nothing new appears yet. (#30)
+
+## Fixed
+
+- **Codex panes that never finished.** With Codex 0.174 a pane kept running after Codex had answered, so the administrator never got its answer. Checked against the session file of a failed run; a new panel in the app is still to come. (#23)
+- The BETA tag on Gemini no longer disappears once Gemini has a seat, and the seat's tooltip keeps Gemini's caveat. (#29)
+
+## For developers
+
+- A handoff note for continuing the work on another machine, and a `CLAUDE.md` that points agent sessions to it. (#14, #20)
+- This changelog folder. (#33)

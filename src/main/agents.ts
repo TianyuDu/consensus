@@ -1,7 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import type { ActivityKind, AgentId } from '../shared/types'
-import { claudeReader, codexReader, kimiReader, type ReplyReader } from './transcripts'
+import { agyReader, claudeReader, codexReader, geminiReader, kimiReader, type ReplyReader } from './transcripts'
 
 /** Receives everything an agent's CLI reports while it runs. */
 export interface StreamSink {
@@ -23,6 +23,11 @@ export interface InvocationContext {
    * unless the driver sets `sharedWorkdir`; the driver may put its own files here.
    */
   cwd: string
+  /**
+   * A folder the user chose for the panelists: the CLI runs there and may read
+   * its files, never change them. The driver's own files still go in `cwd`.
+   */
+  folder?: string
   research: boolean
   model: string
   /** Reasoning effort ('' = the CLI's default). */
@@ -53,6 +58,8 @@ export interface AgentDriver {
   name: string
   vendor: string
   bin: string
+  /** Another command for this agent, used when `bin` isn't installed (see driverFor). */
+  fallbackBin?: string
   /** How to sign in, shown when a run fails with an authentication error. */
   loginHint: string
   verified: boolean
@@ -80,8 +87,10 @@ export interface InteractiveContext {
   /** Reasoning effort ('' = the CLI's default). */
   effort: string
   extraArgs: string[]
-  /** The agent's persistent workspace folder (empty; one per agent). */
+  /** Where the CLI runs: the agent's persistent, empty workspace folder, or `folder`. */
   cwd: string
+  /** A folder the user chose for the panelists: the CLI may read its files, never change them. */
+  folder?: string
   /** A fresh UUID, for CLIs that let us choose the session id. */
   sessionId: string
   /** Claude Code: session-only settings (JSON) that add Consensus's status line for plan usage. */
@@ -95,6 +104,11 @@ export interface InteractiveSpec {
   promptVia: 'arg' | 'type'
   /** For promptVia 'type': the screen shows the CLI is ready for input. */
   ready?(screen: string): boolean
+  /**
+   * The screen shows the CLI has finished its turn. For CLIs whose session file
+   * doesn't mark the end of a turn: a reply is only taken while this holds.
+   */
+  idle?(screen: string): boolean
   /** Finds this conversation in the CLI's session files and reads its finished replies. */
   reader(ctx: InteractiveContext, since: number, env: NodeJS.ProcessEnv): ReplyReader
   /** Arguments that reopen a saved conversation. */
@@ -113,6 +127,14 @@ export interface InteractiveSpec {
 
 // ---------------------------------------------------------------------------
 // helpers
+
+/** Claude Code's tools for a seat: reading in a chosen folder, the web in research mode, or none. */
+function claudeTools(ctx: { folder?: string; research: boolean; role: 'panelist' | 'admin' }): string {
+  const tools: string[] = []
+  if (ctx.folder && ctx.role === 'panelist') tools.push('Read', 'Glob', 'Grep')
+  if (ctx.research && ctx.role === 'panelist') tools.push('WebSearch', 'WebFetch')
+  return tools.join(',')
+}
 
 function lineSplitter(onLine: (line: string) => void) {
   let buffer = ''
@@ -186,11 +208,9 @@ const claude: AgentDriver = {
     // claude [options] -- "<prompt>": the interactive UI, starting with our message.
     args(ctx) {
       const args = ['--session-id', ctx.sessionId, '--strict-mcp-config']
-      if (ctx.research && ctx.role === 'panelist') {
-        args.push('--tools=WebSearch,WebFetch', '--allowedTools=WebSearch,WebFetch')
-      } else {
-        args.push('--tools=')
-      }
+      const tools = claudeTools(ctx)
+      if (tools) args.push(`--tools=${tools}`, `--allowedTools=${tools}`)
+      else args.push('--tools=')
       if (ctx.model) args.push('--model', ctx.model)
       if (ctx.effort) args.push('--effort', ctx.effort)
       if (ctx.claudeSettings) args.push('--settings', ctx.claudeSettings)
@@ -212,18 +232,10 @@ const claude: AgentDriver = {
       '--no-session-persistence',
       '--strict-mcp-config'
     ]
-    if (ctx.research) {
-      args.push(
-        '--tools',
-        'WebSearch,WebFetch',
-        '--allowedTools',
-        'WebSearch,WebFetch',
-        '--permission-prompts',
-        'none'
-      )
-    } else {
-      args.push('--tools', '')
-    }
+    // The administrator was always given the web tools in research mode; keep that.
+    const tools = claudeTools({ ...ctx, role: 'panelist' })
+    if (tools) args.push('--tools', tools, '--allowedTools', tools, '--permission-prompts', 'none')
+    else args.push('--tools', '')
     if (ctx.model) args.push('--model', ctx.model)
     if (ctx.effort) args.push('--effort', ctx.effort)
     if (ctx.schema) args.push('--json-schema', JSON.stringify(ctx.schema))
@@ -306,7 +318,11 @@ const codex: AgentDriver = {
     args(ctx) {
       const args = ['--sandbox', 'read-only']
       for (const feature of ['multi_agent', 'browser_use', 'apps', 'computer_use']) args.push('--disable', feature)
+      // TODO: make research mode more reliable. Codex's web searches can time out
+      // (e.g. without its code-mode host) and it silently answers from knowledge.
       if (ctx.research && ctx.role === 'panelist') args.push('-c', 'web_search="cached"')
+      // Codex reads files through its command host, so it stays on in a folder the user chose.
+      else if (ctx.folder) args.push('-c', 'web_search="disabled"')
       else args.push('--disable', 'code_mode_host', '-c', 'web_search="disabled"')
       if (ctx.model) args.push('-m', ctx.model)
       if (ctx.effort) args.push('-c', `model_reasoning_effort="${ctx.effort}"`)
@@ -325,7 +341,7 @@ const codex: AgentDriver = {
       '--sandbox',
       'read-only',
       '-C',
-      ctx.cwd,
+      ctx.folder ?? ctx.cwd,
       '-o',
       path.join(ctx.cwd, 'last-message.txt'),
       // A panelist only needs to think (and maybe search): no sub-agents, browsers or computer use.
@@ -340,6 +356,8 @@ const codex: AgentDriver = {
     ]
     if (ctx.research) {
       args.push('-c', 'web_search="cached"')
+    } else if (ctx.folder) {
+      args.push('-c', 'web_search="disabled"', '--ephemeral')
     } else {
       args.push('--disable', 'code_mode_host', '-c', 'web_search="disabled"', '--ephemeral')
     }
@@ -437,18 +455,78 @@ function textParser(ctx: InvocationContext, sink: StreamSink): OutputParser {
   }
 }
 
-const gemini: AgentDriver = {
+// Gemini CLI (`gemini`): used for Gemini only when Antigravity CLI (`agy`, below)
+// isn't installed.
+const geminiCli: AgentDriver = {
   id: 'gemini',
   name: 'Gemini',
   vendor: 'Google',
   bin: 'gemini',
   loginHint: 'gemini, then sign in or set GEMINI_API_KEY',
   verified: false,
-  note: 'Unverified. Google ended personal-account sign-in to Gemini CLI on 18 June 2026, so it needs an API key or a work licence.',
+  note: 'Unverified. Google ended personal-account sign-in to Gemini CLI on 18 June 2026, so it needs an API key or a work licence. In its terminal Gemini keeps its usual tools, so it may search the web even with web search off, and by default it asks you before running commands or editing files.',
   structuredOutput: false,
+  interactive: {
+    // gemini --session-id <id> --prompt-interactive=<prompt>: the interactive UI,
+    // starting with our message. The "=" form keeps a prompt that starts with "-"
+    // from being read as an option. Gemini keeps its usual tools: --policy would
+    // replace the owner's own policy files rather than add to them.
+    args(ctx) {
+      const args = ['--session-id', ctx.sessionId]
+      if (ctx.model) args.push('-m', ctx.model)
+      args.push(...ctx.extraArgs, `--prompt-interactive=${ctx.prompt}`)
+      return args
+    },
+    promptVia: 'arg',
+    sharesWorkspace: true,
+    // The session file has no end-of-turn marker (see geminiReader). While Gemini
+    // works, its status line reads "(esc to cancel, 12s)".
+    idle: (screen) => !/esc to cancel/i.test(screen),
+    reader: (ctx, _since, env) => geminiReader(ctx.sessionId, env),
+    resumeArgs: (sessionId) => ['--resume', sessionId]
+  },
   invocation(ctx) {
     const args = ['-p', ctx.prompt]
     if (ctx.model) args.push('-m', ctx.model)
+    args.push(...ctx.extraArgs)
+    return { args, stdin: null }
+  },
+  parser: textParser
+}
+
+// ---------------------------------------------------------------------------
+// Gemini through Antigravity CLI (`agy`), Google's agent CLI. Checked with agy
+// 1.5.27. Its flags are Go-style: `--name value` or `--name=value`.
+
+const antigravity: AgentDriver = {
+  id: 'gemini',
+  name: 'Gemini',
+  vendor: 'Google',
+  bin: 'agy',
+  fallbackBin: 'gemini',
+  loginHint: 'agy, then /login',
+  verified: false,
+  note: 'Runs through Antigravity CLI (agy). In its terminal agy keeps its usual tools, so it may search the web even with web search off, and it asks you to trust each new workspace folder.',
+  structuredOutput: false,
+  interactive: {
+    // agy [--model m] [--effort e] --prompt-interactive=<prompt>: the interactive
+    // UI, starting with our message. agy can't be given a conversation id, so each
+    // seat runs in a folder of its own (see agyReader).
+    args(ctx) {
+      const args: string[] = []
+      if (ctx.model) args.push('--model', ctx.model)
+      if (ctx.effort) args.push('--effort', ctx.effort)
+      args.push(...ctx.extraArgs, `--prompt-interactive=${ctx.prompt}`)
+      return args
+    },
+    promptVia: 'arg',
+    reader: (ctx, since) => agyReader(ctx.cwd, since, ctx.prompt),
+    resumeArgs: (conversationId) => ['--conversation', conversationId]
+  },
+  invocation(ctx) {
+    const args = ['--print', ctx.prompt]
+    if (ctx.model) args.push('--model', ctx.model)
+    if (ctx.effort) args.push('--effort', ctx.effort)
     args.push(...ctx.extraArgs)
     return { args, stdin: null }
   },
@@ -617,4 +695,13 @@ const kimi: AgentDriver = {
   }
 }
 
-export const DRIVERS: Record<AgentId, AgentDriver> = { claude, codex, gemini, kimi }
+export const DRIVERS: Record<AgentId, AgentDriver> = { claude, codex, gemini: antigravity, kimi }
+
+/**
+ * The driver for the command that was found. Gemini runs through Antigravity
+ * CLI (`agy`), or through the Gemini CLI when the command found is `gemini`.
+ */
+export function driverFor(id: AgentId, bin: string | null): AgentDriver {
+  if (id === 'gemini' && bin && path.basename(bin) === 'gemini') return geminiCli
+  return DRIVERS[id]
+}

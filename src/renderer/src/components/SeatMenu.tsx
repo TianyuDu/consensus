@@ -127,7 +127,7 @@ export function SeatMenu({ agents, value, onChange, onClose, pickAgent, defaultM
       <section>
         <h4>Effort</h4>
         {efforts.length === 0 ? (
-          <p className="muted small">{agent?.id === 'gemini' ? 'Not adjustable for this CLI.' : 'This model has no effort setting.'}</p>
+          <p className="muted small">This model has no effort setting.</p>
         ) : (
           <div className="seat-options">
             <button className={!value.effort ? 'on' : ''} onClick={() => onChange({ ...value, effort: '' })}>

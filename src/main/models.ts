@@ -1,3 +1,4 @@
+import { execFile } from 'node:child_process'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
@@ -103,6 +104,40 @@ export function modelCatalog(agent: AgentId, env: NodeJS.ProcessEnv): ModelCatal
     default:
       return { models: [], efforts: [] }
   }
+}
+
+const AGY_EFFORTS = ['none', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max']
+
+/**
+ * Group agy's flat list ("gemini-4-carbon-high<tab>Gemini 4 Carbon (High)") into
+ * models with their efforts, since agy takes them separately:
+ * `--model gemini-4-carbon --effort high`. Entries without an effort stay as they are.
+ */
+export function parseAgyModels(stdout: string): ModelCatalog {
+  const models: ModelOption[] = []
+  for (const line of stdout.split('\n')) {
+    const [id, label] = line.split('\t').map((part) => part.trim())
+    if (!id || !label || !validModel(id)) continue
+    const m = id.match(/^(.+)-([a-z]+)$/)
+    const effort = m && AGY_EFFORTS.includes(m[2]) ? m[2] : null
+    const base = effort ? m![1] : id
+    let model = models.find((x) => x.id === base)
+    if (!model) models.push((model = { id: base, label: effort ? label.replace(/\s*\([^)]*\)\s*$/, '') : label, efforts: [] }))
+    if (effort && !model.efforts.includes(effort)) model.efforts.push(effort)
+  }
+  for (const model of models) model.efforts.sort((a, b) => AGY_EFFORTS.indexOf(a) - AGY_EFFORTS.indexOf(b))
+  // With agy's own default model, offer the efforts every Gemini model has.
+  return { models, efforts: ['low', 'medium', 'high'] }
+}
+
+/** Antigravity CLI keeps no local model list, so ask it: `agy models` prints what this account can use. */
+export function agyCatalog(bin: string, env: NodeJS.ProcessEnv): Promise<ModelCatalog> {
+  return new Promise((resolve) => {
+    execFile(bin, ['models'], { env, timeout: 15_000, maxBuffer: 1024 * 1024 }, (_err, stdout) => {
+      const catalog = parseAgyModels(String(stdout ?? ''))
+      resolve(catalog.models.length ? catalog : { models: [], efforts: [] })
+    })
+  })
 }
 
 /** A model name the CLIs can take as a single argument (and never mistake for a flag). */

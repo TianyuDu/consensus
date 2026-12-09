@@ -11,6 +11,8 @@ export interface AgentInfo {
   /** Absolute path of the CLI, or null when it is not installed. */
   path: string | null
   version: string | null
+  /** A newer version of the CLI is published, and the command that installs it. null: up to date or unknown. */
+  update: { version: string; command: string } | null
   installed: boolean
   /** Whether this integration has been verified end to end (flags + output parsing). */
   verified: boolean
@@ -121,9 +123,31 @@ export interface MatrixFactor {
   positions: MatrixPosition[]
 }
 
+/** One panelist's estimate of a quantity: an 80% range and a most likely value. */
+export interface EstimatePosition {
+  /** Anonymous panelist label ("A", "B", ...). */
+  panelist: string
+  /** In the quantity's unit; null = not given. All three null = no estimate. */
+  low: number | null
+  likely: number | null
+  high: number | null
+  /** The assumptions behind the estimate, or why the panelist gave none ('' = it did not address the quantity). */
+  note: string
+}
+
+/** A number the question asks for, as each panelist estimated it. */
+export interface EstimateQuantity {
+  name: string
+  /** Every value is in this unit. Quantities with the same unit share an axis. */
+  unit: string
+  positions: EstimatePosition[]
+}
+
 export interface AdminReport {
   summary_markdown: string
   factors: MatrixFactor[]
+  /** Numeric questions only. Reports saved before estimates existed have none. */
+  estimates?: EstimateQuantity[]
   disagreements: { topic: string; detail: string }[]
   unique_insights: { panelist: string; point: string }[]
   admin_additions: string[]
@@ -142,6 +166,8 @@ export interface Run {
   research: boolean
   /** How the agents ran. Runs saved before terminal mode existed have none (headless). */
   mode?: RunMode
+  /** The folder the panelists ran in and could read. None: each ran in an empty folder of the app's. */
+  folder?: string
   /** Seat ids, in display order. */
   panel: string[]
   /** Seat id -> what it runs. Runs saved before seats existed have none: their seat ids are agent ids. */
@@ -173,6 +199,8 @@ export interface AgentQuota {
   windows: QuotaWindow[]
   /** Plan name when the CLI reports it (e.g. "plus"). */
   plan: string | null
+  /** The signed-in account as the CLI itself reports it: an email, or a nickname where it has no email. */
+  account?: string | null
   /** When these numbers were reported (ms since epoch). */
   asOf: number | null
   /** Where the numbers come from. */
@@ -197,6 +225,8 @@ export interface StartRunInput {
   research: boolean
   admin: SeatSpec
   mode: RunMode
+  /** Absolute path of a folder for the panelists to run in and read ('' or missing: none). */
+  folder?: string
 }
 
 export type MenuAction = 'new' | 'settings'
@@ -213,6 +243,8 @@ export interface ConsensusApi {
   summarizeNow(runId: string): Promise<void>
   rerunAdmin(runId: string, admin: SeatSpec): Promise<void>
   revealRunsFolder(): Promise<void>
+  /** Ask the user for a folder with the system's dialog. null: cancelled. */
+  chooseFolder(current?: string): Promise<string | null>
   /** Plan usage per installed agent CLI (Kimi's is fetched live; refresh skips the short cache). */
   getQuotas(refresh?: boolean): Promise<AgentQuota[]>
   /** Close every terminal of a run (the CLIs exit; answers already collected are kept). */

@@ -21,6 +21,7 @@ const api: ConsensusApi = {
   summarizeNow: (runId) => ipcRenderer.invoke('run:summarize', runId),
   rerunAdmin: (runId, adminAgent) => ipcRenderer.invoke('run:rerun-admin', runId, adminAgent),
   revealRunsFolder: () => ipcRenderer.invoke('runs:reveal'),
+  chooseFolder: (current) => ipcRenderer.invoke('folder:choose', current),
   getQuotas: (refresh) => ipcRenderer.invoke('quota:get', refresh),
   endSessions: (runId) => ipcRenderer.invoke('run:end-sessions', runId),
   reopenSession: (runId, key) => ipcRenderer.invoke('run:reopen', runId, key),

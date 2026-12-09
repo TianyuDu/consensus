@@ -2,6 +2,7 @@ import { useEffect, useState, type CSSProperties } from 'react'
 import { CircleStop, ClipboardList, Hand, Lightbulb, RefreshCw, Split, Sparkles, SquareTerminal } from 'lucide-react'
 import { seatDetail, type AgentId, type AgentInfo, type Run } from '../../../shared/types'
 import { AGENT_META, api, elapsed, errorMessage, seatInfo } from '../lib'
+import { Estimates } from './Estimates'
 import { Markdown } from './Markdown'
 import { Matrix } from './Matrix'
 import { StatusPill, Thinking } from './StatusPill'
@@ -51,6 +52,7 @@ export function AdminPanel({ run, agents, now }: Props) {
   const installed = agents.filter((a) => a.installed)
   const time = admin ? elapsed(admin.startedAt, admin.endedAt, now) : null
   const report = admin?.report ?? null
+  const estimates = report?.estimates ?? []
   // Terminal mode: the administrator is a real CLI session too.
   const adminTerminal = run.mode === 'terminal' ? (admin?.terminal ?? null) : null
   const terminal = adminTerminal && (
@@ -86,10 +88,13 @@ export function AdminPanel({ run, agents, now }: Props) {
           </span>
           <div>
             <div className="admin-name">Administrator</div>
-            <div className="admin-sub">
+            <div
+              className="admin-sub"
+              title="The administrator reads every answer without knowing which model wrote it, then writes the summary and the matrix"
+            >
               <span className="agent-dot" /> {meta.name}
-              {adminDetail && <span className="mono"> ({adminDetail})</span>} reads every answer without knowing which model
-              wrote it, then writes the summary and the matrix
+              {adminDetail && <span className="mono">{adminDetail}</span>}
+              {!report && <span className="admin-role">reads every answer without knowing which model wrote it, then writes the summary and the matrix</span>}
             </div>
           </div>
         </div>
@@ -223,8 +228,18 @@ export function AdminPanel({ run, agents, now }: Props) {
                   <Markdown text={deanonymize(report.summary_markdown, run)} />
                 </div>
               )}
-              <h3 className="section-title">Factor × model matrix</h3>
-              <Matrix report={report} run={run} panelists={admin.panelists} />
+              {estimates.length > 0 && (
+                <>
+                  <h3 className="section-title">Estimates</h3>
+                  <Estimates estimates={estimates} run={run} panelists={admin.panelists} />
+                </>
+              )}
+              {(report.factors.length > 0 || estimates.length === 0) && (
+                <>
+                  <h3 className="section-title">Factor × model matrix</h3>
+                  <Matrix report={report} run={run} panelists={admin.panelists} />
+                </>
+              )}
             </>
           )}
 

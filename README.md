@@ -6,6 +6,7 @@ Any single model has blind spots: ask it for the key factors in choosing a PhD p
 
 - a **summary** that leads with what the models agree on, then what only some raised, then where they disagree;
 - a **factor × model matrix**: one row per factor, one column per model, each cell showing the rank that model gave it, or a red **—** when the model missed it;
+- for a question that asks for numbers (speeds, times, costs), **estimates as a spread** rather than one number: each model's range and most likely value, the values inside every model's range, and the panel's pooled range;
 - **disagreements**, points **only one model raised**, and points **every model missed** (kept separate, so the matrix stays faithful to the panel).
 
 The agents are the official command-line tools running on your Mac with your own logins. There are no API keys and no server.
@@ -24,7 +25,7 @@ The agents are the official command-line tools running on your Mac with your own
 | Claude Code | `claude` | verified in terminals and in the background (web search, structured output) |
 | Codex | `codex` | verified in terminals and in the background. Research mode: see below |
 | Kimi Code | `kimi` | verified in terminals (its subscription is for interactive use). Install with `npm install -g @moonshot-ai/kimi-code`, then sign in with `kimi login` |
-| Gemini | `gemini` | beta, background mode only, unverified. Google ended personal-account sign-in to Gemini CLI in June 2026, so it needs an API key or work licence |
+| Gemini | `agy` (or `gemini`) | beta, not yet verified end to end. Runs through Antigravity CLI (`agy`, built for 1.5.27), in terminals and in the background. agy asks you to trust each new workspace folder, and in its terminal it keeps its usual tools, so it may search the web even with web search off. Without `agy`, the Gemini CLI (`gemini`) is used instead; Google ended personal-account sign-in to it in June 2026, so it needs an API key or work licence |
 
 ## Download
 
@@ -57,6 +58,7 @@ Everything is on the main panel:
 - **Panel.** Click an agent to give it a seat. Click a seat to choose its **model** and **effort**, or **Add another** of the same CLI. One panel can compare, say, Claude Opus at high effort, Claude Sonnet at low effort and Kimi K3. The model lists come from each CLI: Claude Code's aliases, the models in Codex's cache and Kimi's config. Any other model id can be typed in.
 - **Terminals / Background.** How the agents run (see below). Terminals is the default.
 - **Knowledge / Research.** Answer from what the models know, or let them search the web and cite sources.
+- **Folder.** By default the agents see none of your files. Choose a folder to ask about a project: the panelists then run in that folder and may read its files, without changing them (see Safety). Click the × on the chip to go back to no folder.
 - **Administrator.** Which agent, model and effort writes the summary and the matrix.
 
 | CLI | Model flag | Effort |
@@ -71,8 +73,10 @@ Everything is on the main panel:
    - **Terminals** (default): each CLI runs in its normal interactive interface, in a real terminal in the window, as if you had started it yourself. Claude Code and Codex get the question as their first message; for Kimi it is typed into its input box. You can watch each one, answer its prompts and keep chatting. When an agent finishes its reply, the app reads that reply from the CLI's own session file on your Mac.
    - **Background**: each CLI runs in its non-interactive print mode (`claude -p`, `codex exec`, `kimi -p`), fully automatic, with its output streamed into the pane.
    - Agents are asked for a numbered list, most important first, when the question calls for one. That is what puts ranks in the matrix (you can turn this off in Settings).
+   - When the question asks for numbers, agents give each as a low, a most likely and a high value, with its unit and assumptions. The low and high are meant as an 80% range: the true value should fall below the low about one time in ten, and above the high about one time in ten.
 2. **Collect.** When every agent has answered (or you click **Summarize now**), the administrator receives the answers under random labels, so it can't favour a model by name. In terminal mode it works in its own terminal too. In the background, Claude Code and Codex are held to a JSON schema; everything else is parsed best-effort.
 3. **Review.** The app maps the labels back to model names. You can run the administrator again with another agent. In terminal mode, if you kept talking to a panelist, running the administrator again picks up that panelist's latest reply.
+   - **Estimates.** The administrator lines the numbers up by quantity and copies each model's values; it does not add its own. The app then pools them itself, with no extra model call: the pooled value and range are the median and the 10th to 90th percentile of an equal mix of the models' ranges (on a log scale when every value is positive). Quantities in the same unit share an axis, and *Show assumptions* shows what each number rests on.
 
 Terminals stay open after a panel, so you can follow up with any agent. They close when you click **Close terminals**, start a new panel or quit. A closed conversation can be reopened from its pane (↺).
 
@@ -88,6 +92,8 @@ Every panel uses your subscriptions' usage limits, in terminals and in the backg
 
 Hover a bar for reset times and how fresh the numbers are.
 
+Under each agent's name the sidebar also shows the account it is signed in as, again as the CLI reports it: `claude auth status`, Codex's app server (`account/read`) and Kimi's local server (a nickname, because Kimi signs in by phone). `agy` doesn't report its account. If an API key is set in your shell, Claude Code may use it instead of your plan; the usage tooltip says so.
+
 ## Terms of use
 
 Consensus never sees or stores your logins: it runs each provider's unmodified CLI, which signs in through its own flow. What the providers say:
@@ -100,7 +106,13 @@ Distributing Consensus to others as a product raises further questions (for exam
 
 ## Safety
 
-- Agents run in empty folders, never in your files.
+- Agents run in empty folders, never in your files, unless you choose a folder for a panel.
+  - **A folder you chose:** the panelists run there and are told to read only. The administrator stays in its own empty folder.
+    - Claude Code gets only its `Read`, `Glob` and `Grep` tools.
+    - Codex keeps `--sandbox read-only`; its command host stays on, because Codex reads files through commands.
+    - Kimi and Gemini keep their usual tools and ask before anything beyond reading.
+    - Each CLI may ask whether you trust the folder, and it loads that folder's own instruction files (`CLAUDE.md`, `AGENTS.md`).
+    - With two Gemini seats in one folder, `agy` keeps only the last conversation per folder, so one seat's answer may not be collected.
   - **Terminals:** one persistent, empty workspace per agent, `~/Library/Application Support/Consensus/workspaces/<agent>`. The first time, Claude Code and Kimi ask whether you trust that folder. The pane shows **Asks you to trust its folder**; answer in its terminal. The app never answers these prompts for you.
   - **Background:** a fresh temp folder per run, deleted afterwards (Kimi uses its workspace folder, because it records every folder it runs in).
 - **Claude Code:** `--tools=` (no tools) in knowledge mode, or only `WebSearch,WebFetch` in research mode.
@@ -115,6 +127,7 @@ Distributing Consensus to others as a product raises further questions (for exam
 - **Codex research mode** uses `web_search="cached"`, because some managed (enterprise) policies block live search. On a machine where Codex's code-mode host isn't installed, its web searches time out and Codex answers from knowledge instead. To try live search where your policy allows it, add `-c web_search="live"` under Codex → Extra arguments in Settings.
 - Panels use your subscriptions' usage limits. Research mode and high effort use more.
 - Every model, the administrator included, can make mistakes. Hover a matrix cell, or turn on *Show notes*, to see what each model actually said.
+- The pooled range treats the models as independent experts, but they learned from overlapping data. Read the spread as how far the panel disagrees, not as the probability of each value.
 
 ## Project layout
 
@@ -129,7 +142,8 @@ src/main/          Electron main process
   env.ts           login-shell PATH, strips nested Claude Code session vars
   store.ts         runs + settings on disk
 src/preload/       typed IPC bridge
-src/renderer/      React UI (composer with seats, terminals, administrator, matrix)
+src/shared/        types; estimates.ts pools numeric estimates
+src/renderer/      React UI (composer with seats, terminals, administrator, matrix, estimates)
 build/             icon (icon.svg → `npm run icon` → icon.png, icon.icns)
 scripts/           icon renderer; node-pty install fix
 ISSUES.md          one short issue per request

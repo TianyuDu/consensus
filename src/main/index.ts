@@ -3,6 +3,7 @@ import path from 'node:path'
 import {
   app,
   BrowserWindow,
+  dialog,
   ipcMain,
   Menu,
   shell,
@@ -22,13 +23,14 @@ import {
   type StartRunInput,
   runStatus
 } from '../shared/types'
-import { DRIVERS } from './agents'
+import { DRIVERS, driverFor } from './agents'
 import { agentEnv, commandVersion, which } from './env'
 import { Orchestrator } from './orchestrator'
 import { settleInterrupted, Store } from './store'
-import { modelCatalog, validEffort, validModel } from './models'
-import { claudeQuota, claudeStatusLineSettings, codexQuota, kimiQuota } from './quota'
+import { modelCatalog, validEffort, validModel, agyCatalog } from './models'
+import { claudeAccount, claudeQuota, claudeStatusLineSettings, codexAccount, codexQuota, kimiQuota, type AccountInfo } from './quota'
 import { TerminalManager } from './terminals'
+import { isNewer, latestVersion, updateHint } from './updates'
 
 app.setName('Consensus')
 
@@ -82,7 +84,9 @@ function sanitizeSettings(input: Partial<Settings> | null | undefined): Settings
 async function resolveBin(id: AgentId): Promise<string | null> {
   const env = await agentEnv()
   const override = settings.agents[id].binPath
-  return which(override || DRIVERS[id].bin, env)
+  const { bin, fallbackBin } = DRIVERS[id]
+  if (override) return which(override, env)
+  return which(bin, env) ?? (fallbackBin ? which(fallbackBin, env) : null)
 }
 
 async function detectAgents(refresh = false): Promise<AgentInfo[]> {
@@ -90,16 +94,21 @@ async function detectAgents(refresh = false): Promise<AgentInfo[]> {
   const env = await agentEnv()
   agentCache = await Promise.all(
     AGENT_IDS.map(async (id) => {
-      const driver = DRIVERS[id]
       const file = await resolveBin(id)
-      const catalog = modelCatalog(id, env)
+      const driver = driverFor(id, file)
+      // Gemini through agy has no local model list: agy reports it.
+      const catalog =
+        id === 'gemini' && file && path.basename(file) === 'agy' ? await agyCatalog(file, env) : modelCatalog(id, env)
+      const [version, latest] = file ? await Promise.all([commandVersion(file, env), latestVersion(driver.bin)]) : [null, null]
+      const newer = version && latest && isNewer(latest, version) ? latest : null
       return {
         id,
         name: driver.name,
         vendor: driver.vendor,
         bin: driver.bin,
         path: file,
-        version: file ? await commandVersion(file, env) : null,
+        version,
+        update: newer && file ? { version: newer, command: updateHint(driver.bin, file) } : null,
         installed: !!file,
         verified: driver.verified,
         note: driver.note,
@@ -241,6 +250,20 @@ function assertSeat(value: unknown): SeatSpec {
 }
 
 /** A seat id ("claude", "claude-2", ...) or "admin". */
+/** The folder a panel runs in: an existing directory given by its absolute path, or none. */
+function assertFolder(value: unknown): string | undefined {
+  if (value === undefined || value === null || value === '') return undefined
+  if (typeof value !== 'string' || !path.isAbsolute(value)) throw new Error('Invalid folder.')
+  let real: string
+  try {
+    real = fs.realpathSync(value)
+    if (!fs.statSync(real).isDirectory()) throw new Error('not a folder')
+  } catch {
+    throw new Error(`The folder ${value} can't be opened. Choose another one, or clear it.`)
+  }
+  return real
+}
+
 function assertSeatKey(key: unknown): string {
   if (key === 'admin') return key
   if (typeof key === 'string' && /^[a-z]+(-\d{1,2})?$/.test(key) && AGENT_IDS.includes(key.replace(/-\d+$/, '') as AgentId)) {
@@ -253,6 +276,32 @@ function assertSeatKey(key: unknown): string {
 let kimiCache: { at: number; value: AgentQuota } | null = null
 let kimiPending: Promise<AgentQuota> | null = null
 
+// Who is signed in changes rarely, and asking starts each CLI for a moment, so keep the answers longer.
+const accountCache = new Map<AgentId, { at: number; value: AccountInfo }>()
+const accountPending = new Map<AgentId, Promise<AccountInfo>>()
+
+async function accountOf(id: 'claude' | 'codex', bin: string, env: NodeJS.ProcessEnv, refresh: boolean): Promise<AccountInfo> {
+  const cached = accountCache.get(id)
+  if (cached && !refresh && Date.now() - cached.at < 600_000) return cached.value
+  let pending = accountPending.get(id)
+  if (!pending) {
+    pending = (id === 'claude' ? claudeAccount(bin, env) : codexAccount(bin, env)).finally(() => accountPending.delete(id))
+    accountPending.set(id, pending)
+  }
+  const value = await pending
+  accountCache.set(id, { at: Date.now(), value })
+  return value
+}
+
+function withAccount(quota: AgentQuota, info: AccountInfo): AgentQuota {
+  return {
+    ...quota,
+    account: info.account,
+    plan: quota.plan ?? info.plan,
+    note: [quota.note, info.note].filter(Boolean).join('\n') || null
+  }
+}
+
 async function readQuotas(refresh: boolean): Promise<AgentQuota[]> {
   const agents = await detectAgents()
   const env = await agentEnv()
@@ -260,8 +309,8 @@ async function readQuotas(refresh: boolean): Promise<AgentQuota[]> {
   const out: AgentQuota[] = []
   for (const agent of agents) {
     if (!agent.installed || !agent.path) continue
-    if (agent.id === 'claude') out.push(claudeQuota(quotaDir))
-    else if (agent.id === 'codex') out.push(codexQuota(env))
+    if (agent.id === 'claude') out.push(withAccount(claudeQuota(quotaDir), await accountOf('claude', agent.path, env, refresh)))
+    else if (agent.id === 'codex') out.push(withAccount(codexQuota(env), await accountOf('codex', agent.path, env, refresh)))
     else if (agent.id === 'kimi') {
       if (refresh || !kimiCache || Date.now() - kimiCache.at > 120_000) {
         kimiPending ??= kimiQuota(agent.path, path.join(app.getPath('userData'), 'workspaces', 'kimi'), env).finally(() => {
@@ -302,6 +351,16 @@ function registerIpc(): void {
     send('runs:changed')
   })
   ipcMain.handle('runs:reveal', () => shell.openPath(store.runsDir).then(() => undefined))
+  ipcMain.handle('folder:choose', async (_e, current?: unknown) => {
+    const options = {
+      title: 'Choose the folder the agents run in',
+      buttonLabel: 'Choose',
+      defaultPath: typeof current === 'string' && current ? current : undefined,
+      properties: ['openDirectory' as const]
+    }
+    const result = mainWindow ? await dialog.showOpenDialog(mainWindow, options) : await dialog.showOpenDialog(options)
+    return result.canceled || !result.filePaths[0] ? null : result.filePaths[0]
+  })
   ipcMain.handle('quota:get', (_e, refresh?: boolean) => readQuotas(!!refresh))
   ipcMain.handle('run:start', (_e, input: StartRunInput) =>
     orchestrator.start({
@@ -309,7 +368,8 @@ function registerIpc(): void {
       seats: Array.isArray(input?.seats) ? input.seats.map(assertSeat) : [],
       research: !!input?.research,
       admin: assertSeat(input?.admin),
-      mode: input?.mode === 'headless' ? 'headless' : 'terminal'
+      mode: input?.mode === 'headless' ? 'headless' : 'terminal',
+      folder: assertFolder(input?.folder)
     })
   )
   ipcMain.handle('run:stop', (_e, runId: unknown, key: unknown) =>

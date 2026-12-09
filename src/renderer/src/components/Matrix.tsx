@@ -1,9 +1,9 @@
-import { useMemo, useState } from 'react'
+import { Fragment, useMemo, useState } from 'react'
 import { Check, Copy } from 'lucide-react'
 import type { AdminReport, MatrixFactor, Run } from '../../../shared/types'
 import { seatInfo, type SeatInfo } from '../lib'
 
-interface Column {
+export interface Column {
   label: string
   seatId: string
   info: SeatInfo
@@ -22,6 +22,20 @@ function stats(factor: MatrixFactor) {
     covered: ranks.length,
     avg: ranks.length ? ranks.reduce((a, b) => a + b, 0) / ranks.length : null
   }
+}
+
+type Tier = 'all' | 'some' | 'one'
+
+/** Factors arrive sorted by coverage, so the table reads in three parts: raised by all, by some, by one. */
+function tierOf(covered: number, total: number): Tier | null {
+  if (total < 2) return null
+  if (covered >= total) return 'all'
+  return covered <= 1 ? 'one' : 'some'
+}
+
+function tierLabel(tier: Tier, total: number): string {
+  if (tier === 'all') return total === 2 ? 'Raised by both models' : `Raised by all ${total} models`
+  return tier === 'one' ? 'Raised by one model' : 'Raised by some models'
 }
 
 /** Columns in panel order (not label order), limited to panelists the administrator saw. */
@@ -66,17 +80,9 @@ export function Matrix({ report, run, panelists }: { report: AdminReport; run: R
     <div className="matrix-wrap">
       <div className="matrix-toolbar">
         <span className="legend">
-          <span className="rank-pill r1">#1</span> rank each model gave the factor
+          <span className="rank-pill r1">1</span> the rank each model gave the factor
           <span className="legend-sep" />
           <span className="rank-missing">—</span> not mentioned
-          {columns.length > 1 && (
-            <>
-              <span className="legend-sep" />
-              <span className="legend-edge full" /> all models
-              <span className="legend-sep" />
-              <span className="legend-edge solo" /> only one
-            </>
-          )}
         </span>
         <span className="spacer" />
         <label className="check-inline">
@@ -110,10 +116,21 @@ export function Matrix({ report, run, panelists }: { report: AdminReport; run: R
           <tbody>
             {report.factors.map((factor, i) => {
               const { covered, avg } = stats(factor)
-              const rowClass =
-                covered === columns.length ? 'row-full' : covered === 1 && columns.length > 1 ? 'row-solo' : ''
+              const tier = tierOf(covered, columns.length)
+              const previous = i > 0 ? tierOf(stats(report.factors[i - 1]).covered, columns.length) : null
               return (
-                <tr key={`${factor.name}-${i}`} className={rowClass}>
+                <Fragment key={`${factor.name}-${i}`}>
+                  {tier && tier !== previous && (
+                    <tr className="tier">
+                      <th colSpan={columns.length + 3} scope="rowgroup">
+                        {tierLabel(tier, columns.length)}
+                        <span className="tier-count">
+                          {report.factors.filter((f) => tierOf(stats(f).covered, columns.length) === tier).length}
+                        </span>
+                      </th>
+                    </tr>
+                  )}
+                <tr>
                   <td className="factor-col">
                     <div className="factor-name">{factor.name}</div>
                     {factor.description && <div className="factor-desc">{factor.description}</div>}
@@ -131,7 +148,7 @@ export function Matrix({ report, run, panelists }: { report: AdminReport; run: R
                         {rank === null ? (
                           <span className="rank-missing">—</span>
                         ) : (
-                          <span className={`rank-pill ${rankClass(rank)}`}>#{rank}</span>
+                          <span className={`rank-pill ${rankClass(rank)}`}>{rank}</span>
                         )}
                         {showNotes && position?.note && <div className="cell-note">{position.note}</div>}
                       </td>
@@ -149,6 +166,7 @@ export function Matrix({ report, run, panelists }: { report: AdminReport; run: R
                   </td>
                   <td className="num-col mono">{avg === null ? '—' : avg.toFixed(1)}</td>
                 </tr>
+                </Fragment>
               )
             })}
           </tbody>

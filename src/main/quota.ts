@@ -1,4 +1,4 @@
-import { spawn } from 'node:child_process'
+import { execFile, spawn } from 'node:child_process'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
@@ -69,6 +69,13 @@ function userStatusLine(): { command: string; padding?: number; refreshInterval?
   return null
 }
 
+/** "seven_day_fable" -> "Week (Fable)", "five_hour_opus" -> "5 hours (Opus)"; anything else as written. */
+function claudeWindowLabel(key: string): string {
+  const match = key.match(/^(seven_day|five_hour)_(.+)$/)
+  const words = (s: string) => s.replace(/_/g, ' ').replace(/^\w/, (c) => c.toUpperCase())
+  return match ? `${match[1] === 'seven_day' ? 'Week' : '5 hours'} (${words(match[2])})` : words(key)
+}
+
 export function claudeQuota(quotaDir: string): AgentQuota {
   const file = path.join(quotaDir, 'claude-status.json')
   const base: AgentQuota = {
@@ -89,14 +96,16 @@ export function claudeQuota(quotaDir: string): AgentQuota {
   }
   const limits = data?.rate_limits ?? {}
   const windows: QuotaWindow[] = []
-  for (const [key, label] of [
-    ['five_hour', '5 hours'],
-    ['seven_day', 'Week']
-  ] as const) {
+  // Documented windows first. Claude Code 2.1 passes no per-model weekly limit
+  // (such as Fable's); if a later version adds one, for example
+  // `seven_day_fable`, it shows up as "Week (Fable)" without a change here.
+  const known: Record<string, string> = { five_hour: '5 hours', seven_day: 'Week' }
+  const keys = [...Object.keys(known), ...Object.keys(limits).filter((k) => !(k in known) && k !== 'spend_limit')]
+  for (const key of keys) {
     const w = limits[key]
     const used = clampPercent(w?.used_percentage)
     if (used === null) continue
-    windows.push({ label, usedPercent: used, resetsAt: Number(w.resets_at) ? Number(w.resets_at) * 1000 : null })
+    windows.push({ label: known[key] ?? claudeWindowLabel(key), usedPercent: used, resetsAt: Number(w.resets_at) ? Number(w.resets_at) * 1000 : null })
   }
   return { ...base, windows, asOf: mtime || null, note: windows.length ? null : base.note }
 }
@@ -221,6 +230,21 @@ export async function kimiQuota(bin: string, cwd: string, env: NodeJS.ProcessEnv
       headers: { Authorization: `Bearer ${ready.token}` },
       signal: AbortSignal.timeout(15_000)
     })
+    // Kimi signs in by phone, so its server reports a nickname, not an email.
+    let account: string | null = null
+    try {
+      const who: any = await (
+        await fetch(`${ready.origin}/api/v1/oauth/userinfo`, {
+          headers: { Authorization: `Bearer ${ready.token}` },
+          signal: AbortSignal.timeout(8_000)
+        })
+      ).json()
+      const nickname = who?.data?.userInfo?.nickname
+      if (typeof nickname === 'string' && nickname.trim()) account = nickname.trim()
+    } catch {
+      // usage still works without it
+    }
+    base.account = account
     const body: any = await res.json()
     const data = body?.data
     if (data?.kind !== 'ok') return { ...base, note: data?.message || 'Kimi did not return usage. Is it signed in (kimi login)?' }
@@ -248,4 +272,92 @@ export async function kimiQuota(bin: string, cwd: string, env: NodeJS.ProcessEnv
   } finally {
     child.kill('SIGTERM')
   }
+}
+
+// ---------------------------------------------------------------------------
+// Signed-in accounts, as each CLI reports them. Nothing here reads a login
+// token or an auth file: the CLIs are asked, and they answer.
+
+export interface AccountInfo {
+  account: string | null
+  plan: string | null
+  /** A caveat for the tooltip. */
+  note: string | null
+}
+
+function runJson(bin: string, args: string[], env: NodeJS.ProcessEnv): Promise<any> {
+  return new Promise((resolve) => {
+    execFile(bin, args, { env, timeout: 15_000, maxBuffer: 1 << 20 }, (_err, stdout) => {
+      try {
+        resolve(JSON.parse(String(stdout)))
+      } catch {
+        resolve(null)
+      }
+    })
+  })
+}
+
+/** `claude auth status`. An API key in the environment hides the stored login, so ask again without it. */
+export async function claudeAccount(bin: string, env: NodeJS.ProcessEnv): Promise<AccountInfo> {
+  const withoutKey = { ...env }
+  delete withoutKey.ANTHROPIC_API_KEY
+  delete withoutKey.ANTHROPIC_AUTH_TOKEN
+  const [asRun, stored] = await Promise.all([runJson(bin, ['auth', 'status'], env), runJson(bin, ['auth', 'status'], withoutKey)])
+  const email = typeof stored?.email === 'string' ? stored.email : null
+  const usesKey = asRun?.authMethod === 'api_key'
+  return {
+    account: email,
+    plan: typeof stored?.subscriptionType === 'string' ? stored.subscriptionType : null,
+    note: usesKey
+      ? `Claude Code reports that it is using an API key (${asRun.apiKeySource ?? 'from the environment'}), not this account.`
+      : null
+  }
+}
+
+/** Codex's app server (`codex app-server`, JSON-RPC on stdio): one `account/read`, without refreshing the login. */
+export function codexAccount(bin: string, env: NodeJS.ProcessEnv): Promise<AccountInfo> {
+  return new Promise((resolve) => {
+    const none: AccountInfo = { account: null, plan: null, note: null }
+    const child = spawn(bin, ['app-server'], { env, stdio: ['pipe', 'pipe', 'ignore'] })
+    let done = false
+    const finish = (value: AccountInfo) => {
+      if (done) return
+      done = true
+      clearTimeout(timer)
+      child.kill('SIGTERM')
+      resolve(value)
+    }
+    const timer = setTimeout(() => finish(none), 15_000)
+    child.on('error', () => finish(none))
+    child.on('exit', () => finish(none))
+    child.stdin.on('error', () => finish(none))
+    const send = (message: unknown) => child.stdin.write(`${JSON.stringify(message)}\n`)
+    let buffer = ''
+    child.stdout.on('data', (chunk: Buffer) => {
+      buffer += chunk.toString('utf8')
+      let nl: number
+      while ((nl = buffer.indexOf('\n')) >= 0) {
+        const line = buffer.slice(0, nl)
+        buffer = buffer.slice(nl + 1)
+        let message: any
+        try {
+          message = JSON.parse(line)
+        } catch {
+          continue
+        }
+        if (message?.id === 1) {
+          send({ method: 'initialized' })
+          send({ id: 2, method: 'account/read', params: { refreshToken: false } })
+        } else if (message?.id === 2) {
+          const account = message.result?.account
+          finish({
+            account: typeof account?.email === 'string' ? account.email : null,
+            plan: typeof account?.planType === 'string' ? account.planType : null,
+            note: null
+          })
+        }
+      }
+    })
+    send({ id: 1, method: 'initialize', params: { clientInfo: { name: 'consensus', title: 'Consensus', version: '0' } } })
+  })
 }

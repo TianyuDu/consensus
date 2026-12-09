@@ -1,11 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { RotateCcw, Settings as SettingsIcon, Trash } from 'lucide-react'
+import { PanelLeft, RotateCcw, Settings as SettingsIcon, Trash } from 'lucide-react'
 import { runStatus, type AgentInfo, type AgentQuota, type Run, type RunSummary, type Settings, type StartRunInput } from '../../shared/types'
 import { Composer } from './components/Composer'
 import { RunView } from './components/RunView'
 import { SettingsSheet } from './components/SettingsSheet'
 import { Sidebar } from './components/Sidebar'
 import { api, errorMessage } from './lib'
+
+/** Whether the sidebar is hidden, remembered on this Mac. */
+const SIDEBAR_KEY = 'consensus.sidebar.hidden'
 
 type View = { kind: 'new'; draft: string; key: number } | { kind: 'run'; id: string }
 
@@ -18,8 +21,29 @@ export default function App() {
   const [run, setRun] = useState<Run | null>(null)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [sidebarHidden, setSidebarHidden] = useState(() => localStorage.getItem(SIDEBAR_KEY) === '1')
+  useEffect(() => localStorage.setItem(SIDEBAR_KEY, sidebarHidden ? '1' : '0'), [sidebarHidden])
+  // ⌘B shows or hides the sidebar. Terminals keep the key for themselves (Ctrl+B is theirs anyway).
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.metaKey && !e.ctrlKey && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'b') {
+        e.preventDefault()
+        setSidebarHidden((v) => !v)
+      }
+    }
+    window.addEventListener('keydown', onKey, true)
+    return () => window.removeEventListener('keydown', onKey, true)
+  }, [])
   const viewRef = useRef(view)
   viewRef.current = view
+  // A new view starts at the top. The toolbar names the panel only once its headline has scrolled away.
+  const contentRef = useRef<HTMLDivElement | null>(null)
+  const [scrolled, setScrolled] = useState(false)
+  const viewKey = view.kind === 'run' ? view.id : `new-${view.key}`
+  useEffect(() => {
+    contentRef.current?.scrollTo(0, 0)
+    setScrolled(false)
+  }, [viewKey])
 
   const refreshQuotas = useCallback((refresh = false) => {
     api
@@ -97,36 +121,55 @@ export default function App() {
     [refreshRuns]
   )
 
-  const deleteRun = useCallback(async () => {
-    if (!run) return
-    if (!window.confirm('Delete this panel and its answers? This cannot be undone.')) return
-    try {
-      await api.deleteRun(run.id)
-      newPanel()
-      refreshRuns()
-    } catch (err) {
-      setError(errorMessage(err))
-    }
-  }, [run, newPanel, refreshRuns])
+  /** Delete the open panel, or any panel from the history list. */
+  const deleteRun = useCallback(
+    async (id?: string) => {
+      const target = id ?? run?.id
+      if (!target) return
+      if (!window.confirm('Delete this panel and its answers? This cannot be undone.')) return
+      try {
+        await api.deleteRun(target)
+        if (view.kind === 'run' && view.id === target) newPanel()
+        refreshRuns()
+      } catch (err) {
+        setError(errorMessage(err))
+      }
+    },
+    [run, view, newPanel, refreshRuns]
+  )
 
   const ready = agents && settings
   const runLive = run ? runStatus(run) === 'running' : false
 
   return (
-    <div className="app">
-      <Sidebar
-        runs={runs}
-        activeId={view.kind === 'run' ? view.id : null}
-        agents={agents ?? []}
-        quotas={quotas}
-        onSelect={openRun}
-        onNew={() => newPanel()}
-        onSettings={() => setSettingsOpen(true)}
-      />
+    <div className={`app ${sidebarHidden ? 'sidebar-hidden' : ''}`}>
+      {!sidebarHidden && (
+        <Sidebar
+          onHide={() => setSidebarHidden(true)}
+          runs={runs}
+          activeId={view.kind === 'run' ? view.id : null}
+          agents={agents ?? []}
+          quotas={quotas}
+          onSelect={openRun}
+          onDelete={(id) => void deleteRun(id)}
+          onNew={() => newPanel()}
+          onSettings={() => setSettingsOpen(true)}
+        />
+      )}
 
       <main className="main">
-        <header className="toolbar drag">
-          <div className="toolbar-title">{view.kind === 'run' ? (run?.question ?? '') : 'New panel'}</div>
+        <header className={`toolbar drag ${scrolled ? 'scrolled' : ''}`}>
+          {sidebarHidden && (
+            <button
+              className="icon-btn no-drag"
+              title="Show the sidebar (⌘B)"
+              aria-label="Show the sidebar"
+              onClick={() => setSidebarHidden(false)}
+            >
+              <PanelLeft size={16} />
+            </button>
+          )}
+          <div className="toolbar-title">{view.kind === 'run' ? (run?.question ?? '') : ''}</div>
           <div className="toolbar-actions no-drag">
             {run && (
               <>
@@ -155,7 +198,7 @@ export default function App() {
           </div>
         )}
 
-        <div className="content">
+        <div className="content" ref={contentRef} onScroll={(e) => setScrolled(e.currentTarget.scrollTop > 64)}>
           {!ready ? (
             <div className="loading">Looking for agent CLIs…</div>
           ) : view.kind === 'new' ? (

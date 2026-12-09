@@ -1,4 +1,5 @@
-import { LoaderCircle, Settings as SettingsIcon, SquarePen } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { ChevronDown, ChevronRight, CircleQuestionMark, LoaderCircle, PanelLeftClose, Settings as SettingsIcon, SquarePen, Trash } from 'lucide-react'
 import type { AgentInfo, AgentQuota, RunSummary } from '../../../shared/types'
 import { AGENT_META, timeAgo, useNow } from '../lib'
 import { Logo } from './Logo'
@@ -9,9 +10,14 @@ interface Props {
   agents: AgentInfo[]
   quotas: AgentQuota[]
   onSelect(id: string): void
+  onDelete(id: string): void
   onNew(): void
   onSettings(): void
+  onHide(): void
 }
+
+/** Whether the History list is folded, remembered on this Mac. */
+const HISTORY_KEY = 'consensus.sidebar.historyHidden'
 
 function untilText(ts: number, now: number): string {
   const ms = ts - now
@@ -60,11 +66,16 @@ function QuotaBars({ quota, now }: { quota: AgentQuota | undefined; now: number 
   )
 }
 
-export function Sidebar({ runs, activeId, agents, quotas, onSelect, onNew, onSettings }: Props) {
+export function Sidebar({ runs, activeId, agents, quotas, onSelect, onDelete, onNew, onSettings, onHide }: Props) {
   const now = useNow(true, 60_000)
+  const [historyHidden, setHistoryHidden] = useState(() => localStorage.getItem(HISTORY_KEY) === '1')
+  useEffect(() => localStorage.setItem(HISTORY_KEY, historyHidden ? '1' : '0'), [historyHidden])
   return (
     <aside className="sidebar">
       <div className="sidebar-top drag">
+        <button className="icon-btn no-drag" title="Hide the sidebar (⌘B)" aria-label="Hide the sidebar" onClick={onHide}>
+          <PanelLeftClose size={16} />
+        </button>
         <button className="icon-btn no-drag" title="New panel (⌘N)" onClick={onNew}>
           <SquarePen size={16} />
         </button>
@@ -83,30 +94,49 @@ export function Sidebar({ runs, activeId, agents, quotas, onSelect, onNew, onSet
         <kbd>⌘N</kbd>
       </button>
 
-      <div className="sidebar-label">History</div>
-      <nav className="history">
+      <button
+        className="sidebar-label sidebar-fold"
+        aria-expanded={!historyHidden}
+        title={historyHidden ? 'Show the history' : 'Hide the history'}
+        onClick={() => setHistoryHidden((v) => !v)}
+      >
+        {historyHidden ? <ChevronRight size={12} /> : <ChevronDown size={12} />}
+        History
+        {historyHidden && runs.length > 0 && <span className="sidebar-count">{runs.length}</span>}
+      </button>
+      <nav className="history" hidden={historyHidden}>
         {runs.length === 0 && <p className="history-empty">Your panels will show up here.</p>}
         {runs.map((run) => (
-          <button
-            key={run.id}
-            className={`history-item ${run.id === activeId ? 'active' : ''}`}
-            onClick={() => onSelect(run.id)}
-            title={run.question}
-          >
-            <span className="history-q">{run.question}</span>
-            <span className="history-meta">
-              <span className="history-dots">
-                {run.panel.map((id) => (
-                  <span key={id} className="agent-dot" style={{ background: AGENT_META[id].color }} />
-                ))}
+          <div key={run.id} className="history-row">
+            <button
+              className={`history-item ${run.id === activeId ? 'active' : ''}`}
+              onClick={() => onSelect(run.id)}
+              title={run.question}
+            >
+              <span className="history-q">{run.question}</span>
+              <span className="history-meta">
+                <span className="history-dots">
+                  {run.panel.map((id) => (
+                    <span key={id} className="agent-dot" style={{ background: AGENT_META[id].color }} />
+                  ))}
+                </span>
+                <span>{timeAgo(run.createdAt, now)}</span>
+                {run.status === 'running' && <LoaderCircle size={11} className="spin" />}
+                {run.status === 'error' && <span className="status-dot error" title="Did not finish" />}
               </span>
-              <span>{timeAgo(run.createdAt, now)}</span>
-              {run.status === 'running' && <LoaderCircle size={11} className="spin" />}
-              {run.status === 'error' && <span className="status-dot error" title="Did not finish" />}
-            </span>
-          </button>
+            </button>
+            <button
+              className="history-delete"
+              title="Delete this panel"
+              aria-label="Delete this panel"
+              onClick={() => onDelete(run.id)}
+            >
+              <Trash size={12} />
+            </button>
+          </div>
         ))}
       </nav>
+      {historyHidden && <div className="spacer" />}
 
       <div className="sidebar-footer">
         <div className="sidebar-label">Agents</div>
@@ -116,6 +146,15 @@ export function Sidebar({ runs, activeId, agents, quotas, onSelect, onNew, onSet
               <div className="agent-list-row" title={agent.path ?? `${agent.bin} not found`}>
                 <span className="agent-dot" style={{ background: AGENT_META[agent.id].color }} />
                 <span className="agent-list-name">{agent.name}</span>
+                {agent.installed && agent.update && (
+                  <span
+                    className="update-tag"
+                    title={`Version ${agent.update.version} of ${agent.name} is available. Consensus can't update it for you: open a terminal and run\n${agent.update.command}`}
+                  >
+                    Update available
+                    <CircleQuestionMark size={11} />
+                  </span>
+                )}
                 <span className="agent-list-version">{agent.installed ? agent.version ?? 'installed' : 'not installed'}</span>
               </div>
               {agent.installed && <QuotaBars quota={quotas.find((q) => q.agent === agent.id)} now={now} />}

@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties } from 'react'
+import { useEffect, useState, type CSSProperties, type MouseEvent } from 'react'
 import {
   ChevronDown,
   ChevronRight,
@@ -40,6 +40,22 @@ interface Props {
   seatId: string
   label: string | undefined
   now: number
+  /** Only the header shows. */
+  collapsed: boolean
+  onToggle(): void
+}
+
+/** A folded pane opens from anywhere on its header, except on the header's own buttons. */
+function headClick(e: MouseEvent<HTMLElement>, onToggle: () => void) {
+  if (!(e.target as HTMLElement).closest('button')) onToggle()
+}
+
+function CollapseButton({ collapsed, onToggle }: { collapsed: boolean; onToggle(): void }) {
+  return (
+    <button className="icon-btn pane-collapse" title={collapsed ? 'Show this pane' : 'Collapse this pane'} onClick={onToggle}>
+      {collapsed ? <ChevronRight size={15} /> : <ChevronDown size={15} />}
+    </button>
+  )
 }
 
 export function AgentPane(props: Props) {
@@ -47,7 +63,7 @@ export function AgentPane(props: Props) {
 }
 
 /** Terminal mode: the agent's real CLI, live, with its collected answer one click away. */
-function TerminalPane({ run, seatId, label, now }: Props) {
+function TerminalPane({ run, seatId, label, now, collapsed, onToggle }: Props) {
   const agent = run.agents[seatId]
   const meta = seatInfo(run, seatId)
   const alive = !!agent?.terminal?.alive
@@ -74,8 +90,13 @@ function TerminalPane({ run, seatId, label, now }: Props) {
   const showTerminal = view === 'terminal' && !!agent.terminal
 
   return (
-    <section className={`pane terminal-pane status-${agent.status}`} style={{ '--agent': meta.color } as CSSProperties}>
-      <header className="pane-head">
+    <section
+      id={`pane-${seatId}`}
+      className={`pane terminal-pane status-${agent.status} ${collapsed ? 'collapsed' : ''} ${alive && agent.attention ? 'needs-you' : ''}`}
+      style={{ '--agent': meta.color } as CSSProperties}
+    >
+      <header className="pane-head" onClick={collapsed ? (e) => headClick(e, onToggle) : undefined}>
+        <CollapseButton collapsed={collapsed} onToggle={onToggle} />
         <span className="agent-dot" />
         <div className="pane-title">
           <span className="pane-name">{meta.name}</span>
@@ -125,7 +146,7 @@ function TerminalPane({ run, seatId, label, now }: Props) {
         ) : (
           agent.session && (
             <button
-              className="icon-btn"
+              className="icon-btn pane-reopen"
               title="Reopen this conversation in a terminal"
               onClick={() => void act(() => api.reopenSession(run.id, seatId))}
             >
@@ -134,6 +155,8 @@ function TerminalPane({ run, seatId, label, now }: Props) {
           )
         )}
       </header>
+      {!collapsed && (
+        <>
 
       {(agent.error || actionError) && <div className="error-box pane-error">{actionError ?? agent.error}</div>}
 
@@ -152,12 +175,14 @@ function TerminalPane({ run, seatId, label, now }: Props) {
           )
         )}
       </div>
+        </>
+      )}
     </section>
   )
 }
 
 /** Background mode: the CLI's streamed answer. */
-function StreamPane({ run, seatId, label, now }: Props) {
+function StreamPane({ run, seatId, label, now, collapsed, onToggle }: Props) {
   const agent = run.agents[seatId]
   const meta = seatInfo(run, seatId)
   const [showActivity, setShowActivity] = useState(false)
@@ -173,8 +198,13 @@ function StreamPane({ run, seatId, label, now }: Props) {
     .join(' · ')
 
   return (
-    <section className={`pane status-${agent.status}`} style={{ '--agent': meta.color } as CSSProperties}>
-      <header className="pane-head">
+    <section
+      id={`pane-${seatId}`}
+      className={`pane status-${agent.status} ${collapsed ? 'collapsed' : ''}`}
+      style={{ '--agent': meta.color } as CSSProperties}
+    >
+      <header className="pane-head" onClick={collapsed ? (e) => headClick(e, onToggle) : undefined}>
+        <CollapseButton collapsed={collapsed} onToggle={onToggle} />
         <span className="agent-dot" />
         <div className="pane-title">
           <span className="pane-name">{meta.name}</span>
@@ -198,6 +228,8 @@ function StreamPane({ run, seatId, label, now }: Props) {
           </button>
         )}
       </header>
+      {!collapsed && (
+        <>
 
       {agent.activity.length > 0 && (
         <button className="activity-toggle" onClick={() => setShowActivity((v) => !v)}>
@@ -233,6 +265,8 @@ function StreamPane({ run, seatId, label, now }: Props) {
           )
         )}
       </div>
+        </>
+      )}
     </section>
   )
 }

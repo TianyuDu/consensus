@@ -18,6 +18,7 @@ import {
 import { randomUUID } from 'node:crypto'
 import {
   DRIVERS,
+  driverFor,
   parseJsonLoose,
   type AgentDriver,
   type InteractiveContext,
@@ -177,6 +178,7 @@ export class Orchestrator {
       createdAt: Date.now(),
       research: input.research,
       mode: input.mode,
+      ...(input.folder ? { folder: input.folder } : {}),
       panel,
       seats,
       labels,
@@ -317,11 +319,12 @@ export class Orchestrator {
     if (this.deps.terminals.isAlive(id)) return
     const [env, bin] = await Promise.all([agentEnv(), this.deps.resolveBin(agentId)])
     if (!bin) throw new Error(`${driver.name} isn't installed.`)
+    const resumeArgs = (driverFor(agentId, bin).interactive ?? driver.interactive).resumeArgs(target.session.id)
     fs.mkdirSync(target.session.cwd, { recursive: true })
     const live = state
     this.deps.terminals.spawn(
       id,
-      { file: bin, args: driver.interactive.resumeArgs(target.session.id), cwd: target.session.cwd, env: terminalEnv(env) },
+      { file: bin, args: resumeArgs, cwd: target.session.cwd, env: terminalEnv(env) },
       {
         onExit: () => {
           target.terminal = { id, alive: false }
@@ -362,7 +365,8 @@ export class Orchestrator {
     const agentSettings = settings.agents[seat.agent]
     await this.execute(state, seatId, state.run.agents[seatId]!, DRIVERS[seat.agent], {
       role: 'panelist',
-      prompt: panelistPrompt(state.run.question, state.run.research, settings.askForRanking),
+      prompt: panelistPrompt(state.run.question, state.run.research, settings.askForRanking, !!state.run.folder),
+      folder: state.run.folder,
       research: state.run.research,
       model: seat.model || agentSettings.model.trim(),
       effort: seat.effort,
@@ -440,7 +444,7 @@ export class Orchestrator {
 
   private applyAdminReport(state: ActiveRun, admin: AdminRun, structured?: unknown): void {
     const report = normalizeReport(structured ?? parseJsonLoose(admin.text), admin.panelists)
-    if (report && (report.factors.length > 0 || report.summary_markdown)) {
+    if (report && (report.factors.length > 0 || report.summary_markdown || report.estimates?.length)) {
       admin.report = report
       admin.status = 'done'
       admin.error = null
@@ -535,6 +539,7 @@ export class Orchestrator {
 
     const ctx: InvocationContext = { ...base, cwd }
     const [env, bin] = await Promise.all([agentEnv(), this.deps.resolveBin(driver.id)])
+    driver = driverFor(driver.id, bin)
     if (state.stopRequested.has(key)) {
       // Stopped while we were resolving the command: don't start it at all.
       settled = true
@@ -557,6 +562,9 @@ export class Orchestrator {
       if (driver.sharedWorkdir) {
         workdir = path.join(this.deps.workspaceRoot, workspaceName(driver, key))
         fs.mkdirSync(workdir, { recursive: true })
+      } else if (ctx.folder) {
+        // The folder the user chose. The driver's own files stay in the scratch folder.
+        workdir = ctx.folder
       }
     } catch (err) {
       sink.fail(`Couldn't prepare ${driver.name}: ${(err as Error).message}`)
@@ -624,7 +632,6 @@ export class Orchestrator {
     base: Omit<InvocationContext, 'cwd'>,
     options: { holdDone?: boolean; onLaterReply?: (text: string) => void }
   ): Promise<{ ok: boolean }> {
-    const spec = driver.interactive
     const id = terminalId(state.run.id, key)
     const markStopped = () => {
       target.status = 'stopped'
@@ -658,10 +665,6 @@ export class Orchestrator {
     } satisfies Partial<AgentRun>)
     this.touch(state, true)
 
-    if (!spec) {
-      fail(`${driver.name} can't run in a terminal yet. To include it, switch Settings → "Run agents" to the background.`)
-      return { ok: false }
-    }
     const [baseEnv, bin] = await Promise.all([agentEnv(), this.deps.resolveBin(driver.id)])
     if (state.stopRequested.has(key)) {
       markStopped()
@@ -671,8 +674,15 @@ export class Orchestrator {
       fail(`${driver.name} isn't installed: the "${driver.bin}" command wasn't found. Install it, or set its path in Settings.`)
       return { ok: false }
     }
+    driver = driverFor(driver.id, bin)
+    const spec = driver.interactive
+    if (!spec) {
+      fail(`${driver.name} can't run in a terminal yet. To include it, switch Settings → "Run agents" to the background.`)
+      return { ok: false }
+    }
 
-    const cwd = path.join(this.deps.workspaceRoot, workspaceName(driver, key))
+    // A panelist runs in the folder the user chose, if any; otherwise in its own empty workspace.
+    const cwd = base.folder ?? path.join(this.deps.workspaceRoot, workspaceName(driver, key))
     const ctx: InteractiveContext = {
       role: base.role,
       prompt: base.prompt,
@@ -681,12 +691,13 @@ export class Orchestrator {
       effort: base.effort,
       extraArgs: base.extraArgs,
       cwd,
+      folder: base.folder,
       sessionId: randomUUID(),
       claudeSettings: driver.id === 'claude' ? (this.safeClaudeSettings() ?? undefined) : undefined
     }
     let args: string[]
     try {
-      fs.mkdirSync(cwd, { recursive: true })
+      if (!base.folder) fs.mkdirSync(cwd, { recursive: true })
       args = spec.args(ctx)
     } catch (err) {
       fail(`Couldn't prepare ${driver.name}: ${(err as Error).message}`)
@@ -720,6 +731,12 @@ export class Orchestrator {
           this.touch(state)
         }
         if (!reply.reply || reply.reply === target.text) return
+        // A CLI whose session file doesn't mark the end of a turn (Gemini): take
+        // the reply only once its screen shows it has finished, with no dialog up.
+        if (spec.idle && terminals.isAlive(id)) {
+          const screen = terminals.screenText(id)
+          if (!spec.idle(screen) || dialogOnScreen(screen)) return
+        }
         if (!answered) {
           answered = true
           target.text = reply.reply

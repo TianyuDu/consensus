@@ -61,9 +61,10 @@ const SCROLLBACK = 5000
  * a question)? A dialog has a selection footer such as "Enter to confirm",
  * "Enter select", "↵ confirm" or "Esc to cancel". Requiring the footer keeps an
  * answer that merely mentions "do you want to proceed" from counting. The whole
- * screen is checked: inline UIs (Kimi) draw dialogs near the top.
+ * screen is checked: inline UIs (Kimi) draw dialogs near the top. Gemini's
+ * status line while it works, "(esc to cancel, 12s)", is not a dialog.
  */
-const DIALOG_FOOTER = /(?:Enter|↵)\s+(?:to\s+)?(?:confirm|select)|Esc\s+to\s+(?:cancel|exit)|Press enter to (?:continue|confirm)|\(y\/n\)|\[y\/N\]/i
+const DIALOG_FOOTER = /(?:Enter|↵)\s+(?:to\s+)?(?:confirm|select)|Esc\s+to\s+(?:cancel|exit)(?!,\s*\d)|Press enter to (?:continue|confirm)|\(y\/n\)|\[y\/N\]/i
 
 const DIALOG_LABELS: Array<[RegExp, string]> = [
   [/trust (?:this|the files in this) folder|Is this a project you created or one you trust/i, 'Asks you to trust its folder'],

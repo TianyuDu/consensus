@@ -1,26 +1,16 @@
 import { useEffect, useState, type CSSProperties, type KeyboardEvent } from 'react'
-import {
-  ArrowUp,
-  Brain,
-  ChevronDown,
-  ClipboardList,
-  Globe,
-  Layers,
-  LoaderCircle,
-  Plus,
-  SquareTerminal,
-  TriangleAlert,
-  X
-} from 'lucide-react'
+import { ArrowUp, Brain, ChevronDown, ClipboardList, FolderOpen, Globe, Layers, LoaderCircle, Plus, SquareTerminal, TriangleAlert, X } from 'lucide-react'
 import type { AgentId, AgentInfo, SeatSpec, Settings, StartRunInput } from '../../../shared/types'
-import { AGENT_META, errorMessage } from '../lib'
+import { AGENT_META, api, errorMessage } from '../lib'
 import { Logo } from './Logo'
 import { SeatMenu, modelLabel } from './SeatMenu'
 
+// Two that ask for a ranking (the matrix) and two that ask for numbers (the estimates).
 const SUGGESTIONS = [
   'What are the most important factors when choosing a PhD program?',
-  'What should a first-time manager focus on in their first 90 days?',
-  'How should a small team choose between Postgres and a dedicated vector database?'
+  'Rank Python, Rust, Go and TypeScript as a first language for a new backend team.',
+  'On a scale of 1 to 10, how risky is it to deploy to production on a Friday afternoon?',
+  'How many hours does it take to LoRA fine-tune a 1B-parameter model on an RTX 4090, an A100 and an M4 Max?'
 ]
 
 /** The panel you set up last time (seats and administrator), remembered on this Mac. */
@@ -29,6 +19,8 @@ const STORE_KEY = 'consensus.composer.v1'
 interface Saved {
   seats: SeatSpec[]
   admin: SeatSpec
+  /** The folder the agents run in ('' = none). */
+  folder?: string
 }
 
 function loadSaved(): Partial<Saved> {
@@ -68,13 +60,17 @@ export function Composer({ agents, settings, draft, onStart, onSettingsChange }:
     return { agent: id, model: '', effort: '' }
   })
   const [research, setResearch] = useState(settings.research)
+  const [folder, setFolder] = useState<string>(() => {
+    const saved = loadSaved().folder
+    return typeof saved === 'string' ? saved : ''
+  })
   const [openMenu, setOpenMenu] = useState<number | 'admin' | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
-    localStorage.setItem(STORE_KEY, JSON.stringify({ seats, admin } satisfies Saved))
-  }, [seats, admin])
+    localStorage.setItem(STORE_KEY, JSON.stringify({ seats, admin, folder } satisfies Saved))
+  }, [seats, admin, folder])
 
   const activeSeats = seats.filter((s) => usable(agentInfo(s.agent)))
   const adminOk = usable(agentInfo(admin.agent))
@@ -100,12 +96,22 @@ export function Composer({ agents, settings, draft, onStart, onSettingsChange }:
     setBusy(true)
     setError(null)
     try {
-      await onStart({ question: question.trim(), seats: activeSeats, research, admin, mode })
+      await onStart({ question: question.trim(), seats: activeSeats, research, admin, mode, folder: folder || undefined })
     } catch (err) {
       setError(errorMessage(err))
       setBusy(false)
     }
   }
+
+  const chooseFolder = async () => {
+    try {
+      const chosen = await api.chooseFolder(folder || undefined)
+      if (chosen) setFolder(chosen)
+    } catch (err) {
+      setError(errorMessage(err))
+    }
+  }
+  const folderName = folder.split('/').filter(Boolean).pop() ?? folder
 
   const onKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
@@ -157,11 +163,16 @@ export function Composer({ agents, settings, draft, onStart, onSettingsChange }:
                     <button
                       className={`agent-chip on seat-chip ${ok ? '' : 'unavailable'}`}
                       style={{ '--agent': AGENT_META[seat.agent].color } as CSSProperties}
-                      title={ok ? 'Choose the model and effort for this seat' : unavailableReason(info, seat.agent)}
+                      title={
+                        ok
+                          ? `Choose the model and effort for this seat${info?.note ? `\n${info.note}` : ''}`
+                          : unavailableReason(info, seat.agent)
+                      }
                       onClick={() => setOpenMenu(openMenu === i ? null : i)}
                     >
                       <span className="agent-dot" />
                       {info?.name ?? seat.agent}
+                      {info && !info.verified && ok && <span className="beta">beta</span>}
                       {detail && <span className="seat-detail">{detail}</span>}
                       <ChevronDown size={12} className="caret" />
                     </button>
@@ -217,6 +228,7 @@ export function Composer({ agents, settings, draft, onStart, onSettingsChange }:
           </div>
 
           <div className="composer-row">
+            <span className="row-label">Options</span>
             <button
               className={`toggle-chip ${mode === 'terminal' ? 'on' : ''}`}
               onClick={() => onSettingsChange({ ...settings, runMode: mode === 'terminal' ? 'headless' : 'terminal' })}
@@ -239,8 +251,27 @@ export function Composer({ agents, settings, draft, onStart, onSettingsChange }:
               }
             >
               {research ? <Globe size={14} /> : <Brain size={14} />}
-              {research ? 'Research' : 'Knowledge'}
+              {research ? 'Web search on' : 'Web search off'}
             </button>
+            <div className="seat-wrap">
+              <button
+                className={`toggle-chip folder-chip ${folder ? 'on' : ''}`}
+                onClick={() => void chooseFolder()}
+                title={
+                  folder
+                    ? `The agents run in ${folder} and may read its files, without changing them. Each CLI may first ask you to trust the folder. Click to choose another folder.`
+                    : 'No folder: each agent runs in an empty folder and sees none of your files. Click to choose a folder for the agents to run in and read.'
+                }
+              >
+                <FolderOpen size={14} />
+                <span className="folder-name">{folder ? folderName : 'No folder'}</span>
+              </button>
+              {folder && (
+                <button className="seat-remove" title="Run the agents in empty folders again" onClick={() => setFolder('')}>
+                  <X size={10} strokeWidth={3} />
+                </button>
+              )}
+            </div>
             <div className="seat-wrap">
               <button
                 className={`admin-chip ${adminOk ? '' : 'unavailable'}`}
@@ -292,6 +323,7 @@ export function Composer({ agents, settings, draft, onStart, onSettingsChange }:
         )}
 
         <div className="suggestions">
+          <div className="suggestions-label">Try asking</div>
           {SUGGESTIONS.map((s) => (
             <button key={s} onClick={() => setQuestion(s)}>
               {s}
