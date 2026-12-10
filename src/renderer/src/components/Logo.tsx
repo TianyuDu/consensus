@@ -8,8 +8,8 @@ const LIGHT: CSSProperties = { mixBlendMode: 'screen' }
  * tile of ink. Their light adds up where they overlap, and it is white where all four meet.
  */
 export function Logo({ size = 28 }: { size?: number }) {
-  // The check is too fine to read on a small mark; the icon leaves it out there too.
-  const check = size >= 40
+  // On a small mark the check is drawn larger and heavier, so it can still be read.
+  const small = size < 40
   // A hairline at any size: about half a pixel on screen.
   const hairline = (824 / size) * 0.6
   return (
@@ -53,16 +53,15 @@ export function Logo({ size = 28 }: { size?: number }) {
           <circle cx="622" cy="622" r="210" />
         </g>
         <circle cx="512" cy="512" r="120" fill="url(#logo-core)" style={LIGHT} />
-        {check && (
-          <path
-            d="M459 518 l37 37 l69 -76"
-            stroke="#1c1c1e"
-            strokeWidth="26"
-            fill="none"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        )}
+        <path
+          d="M459 518 l37 37 l69 -76"
+          transform={small ? 'translate(512 517) scale(1.3) translate(-512 -517)' : undefined}
+          stroke="#1c1c1e"
+          strokeWidth={small ? 30 : 26}
+          fill="none"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
         <rect x="100" y="100" width="824" height="824" rx="186" fill="none" stroke="url(#logo-rim)" strokeWidth={hairline * 2} />
       </g>
     </svg>
