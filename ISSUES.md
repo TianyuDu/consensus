@@ -310,6 +310,6 @@ The owner asked for their open copy to be relaunched after the rename. No agent 
 
 The owner said to make the repository public. Before the switch the tracked files and the commits made since the check in #65 were scanned again for user names, local paths and email addresses, and none were found. The repository is public: without a login its page, the release and the download answer, the download with the size of the tested file, and the old address redirects. The website is not online yet.
 
-## #76 An icon that reflects the name Posterior (planned, 2026-12-10)
+## #76 An icon that reflects the name Posterior (in progress, 2026-12-10)
 
-The owner asked whether the icon should reflect the new name. The current mark, four lenses meeting at a check, was drawn for the name Consensus. Ideas are to be put to the owner before anything is redrawn.
+The owner asked whether the icon should reflect the new name. The current mark, four lenses meeting at a check, was drawn for the name Consensus. Three candidates were drawn and shown beside it: A, the four answers as wide curves of coloured glass with one narrow white curve rising where they overlap; B, one wide faint curve and one narrow bright one; C, today's lenses with a small curve where the check was. Nothing is installed until the owner chooses.
