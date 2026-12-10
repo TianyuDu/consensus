@@ -92,7 +92,7 @@ export function SettingsSheet({ settings, agents, onClose, onSaved }: Props) {
           <h3 className="section-title">Agents</h3>
           <p className="muted small">
             Each agent is the official CLI, signed in with your own account. Sign in once in a terminal (for example run{' '}
-            <code>claude</code> or <code>codex login</code>) and Consensus reuses that login.
+            <code>claude</code> or <code>codex login</code>) and Posterior reuses that login.
           </p>
           <div className="agent-settings">
             {agents.map((agent) => {

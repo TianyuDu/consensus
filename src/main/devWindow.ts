@@ -58,7 +58,7 @@ export function openDevWindow(tempDir: string): DevWindow | null {
   if (process.platform !== 'darwin' || !process.env.ELECTRON_RENDERER_URL) return null
   const server = devServer()
   if (!server) return null
-  const file = path.join(tempDir, 'consensus-dev', `${process.ppid}.json`)
+  const file = path.join(tempDir, 'posterior-dev', `${process.ppid}.json`)
 
   let before: WindowNote | null = null
   try {

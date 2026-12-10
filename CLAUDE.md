@@ -1,4 +1,4 @@
-# Working on Consensus
+# Working on Posterior
 
 - Read `agent_memory/2026-12-08-handoff.md` first. Its owner's rules apply to every change.
 - **Keep windows off the owner's screen.** The owner works on this Mac while you do, and a window that appears in front of them pulls them out of their work. Start every test copy of the app with `--hidden`, so its window is never put on screen, and drive and look at it through Playwright or the DevTools protocol. Never start a copy without it (`npm run dev`, `npm start` and a plain launch all open a window in front), never call `show()` or `focus()` on a window, and don't open anything else on their screen (a file, a folder, a link, a browser) unless the owner asks to see it.

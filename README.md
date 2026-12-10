@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="build/icon.png" width="112" alt="The Consensus app icon">
+<img src="build/icon.png" width="112" alt="The Posterior app icon">
 
-# Consensus
+# Posterior
 
 ### Any single model has blind spots. Ask the panel.
 
@@ -18,7 +18,7 @@ A Mac app that asks a **panel of AI agents** the same question and has an **admi
 
 ![Three agents answering one question side by side, with the administrator waiting below](docs/panel.png)
 
-Any single model has blind spots: ask it for the key factors in choosing a PhD program and it may give you 7 of the 10 that matter, in its own order. Consensus sends one question to Claude Code, Codex, Gemini and Kimi side by side (each in its own live terminal, Orca-style), then hands every answer, anonymised as *Panelist A, B, C…*, to an administrator agent. The administrator returns:
+Any single model has blind spots: ask it for the key factors in choosing a PhD program and it may give you 7 of the 10 that matter, in its own order. Posterior sends one question to Claude Code, Codex, Gemini and Kimi side by side (each in its own live terminal, Orca-style), then hands every answer, anonymised as *Panelist A, B, C…*, to an administrator agent. The administrator returns:
 
 - a **consensus score** from 0 to 100, with the level it falls in (from *no consensus* to *strong consensus*) and a sentence on what the models agree on and where they differ;
 - a **summary** that leads with what the models agree on, then what only some raised, then where they disagree;
@@ -40,7 +40,7 @@ The agents are the official command-line tools running on your Mac with your own
 
 ## What to ask
 
-Consensus suits questions where a second and a third opinion are worth having. These are the examples under the question box:
+Posterior suits questions where a second and a third opinion are worth having. These are the examples under the question box:
 
 | Example | Asks for | Shown as |
 |---|---|---|
@@ -65,11 +65,11 @@ Turn **web search** on when the answer depends on recent facts, and choose a **f
 
 ## Download
 
-An early alpha for Apple Silicon Macs is on the [Releases](https://github.com/TianyuDu/consensus/releases) page. Open the `.dmg` and drag Consensus to Applications.
+An early alpha for Apple Silicon Macs is on the [Releases](https://github.com/TianyuDu/consensus/releases) page. Open the `.dmg` and drag the app to Applications.
 
-The download is `v0.1.0-alpha.1`, from 2026-12-07. This page describes `main`, which has moved on since: estimates, the consensus score, the folder chip, Gemini through `agy`, the liquid glass look and a fix for Codex panes that never finished are not in the download yet. [`changelog/unreleased.md`](changelog/unreleased.md) lists everything that has changed. To use it now, build the app from source (below).
+The download is `v0.1.0-alpha.1`, from 2026-12-07, when the app was still called Consensus. This page describes `main`, which has moved on since: the name Posterior, estimates, the consensus score, the folder chip, Gemini through `agy`, the liquid glass look and a fix for Codex panes that never finished are not in the download yet. [`changelog/unreleased.md`](changelog/unreleased.md) lists everything that has changed. To use it now, build the app from source (below).
 
-The app isn't notarised by Apple yet, so macOS blocks it the first time. Try to open it once, then go to **System Settings → Privacy & Security** and click **Open Anyway**. If macOS instead says the app is damaged, run `xattr -dr com.apple.quarantine /Applications/Consensus.app` in Terminal.
+The app isn't notarised by Apple yet, so macOS blocks it the first time. Try to open it once, then go to **System Settings → Privacy & Security** and click **Open Anyway**. If macOS instead says the app is damaged, run `xattr -dr com.apple.quarantine /Applications/Consensus.app` in Terminal (the app in this download still has the former name).
 
 On an Intel Mac, build it from source (below).
 
@@ -83,8 +83,8 @@ npm run dev          # development, with hot reload
 Build the app:
 
 ```bash
-npm run package      # → dist/mac-arm64/Consensus.app  (drag it to /Applications)
-npm run dist         # → dist/Consensus-<version>-arm64.dmg
+npm run package      # → dist/mac-arm64/Posterior.app  (drag it to /Applications)
+npm run dist         # → dist/Posterior-<version>-arm64.dmg
 ```
 
 The build is ad-hoc signed, so other Macs block its first launch (see Download). A Developer ID certificate and notarisation (`mac.identity` in `electron-builder.yml`) would remove that step.
@@ -121,13 +121,13 @@ Terminals stay open after a panel, so you can follow up with any agent. They clo
 
 **Minimal view.** The eye button at the right of the toolbar (⇧⌘M) hides what sits at the right of each header: status words, timers, labels, switches and buttons. Point at a header to bring its details back. Agents that wait for you and failures stay visible.
 
-Runs are saved as JSON in `~/Library/Application Support/Consensus/runs/` (File → Show Runs Folder).
+Runs are saved as JSON in `~/Library/Application Support/Posterior/runs/` (File → Show Runs Folder). A Mac that ran the app under its former name, Consensus, keeps its data in the folder with that name.
 
 ## Plan usage
 
-Every panel uses your subscriptions' usage limits, in terminals and in the background alike. Anthropic: when signed in with a plan, `claude -p` and the Agent SDK "still draw from your subscription limits" ([help article](https://support.claude.com/en/articles/15036540-use-the-claude-agent-sdk-with-your-claude-plan)). The sidebar shows how much of each plan is used, from what the CLIs themselves report. Consensus never reads or sends your login tokens.
+Every panel uses your subscriptions' usage limits, in terminals and in the background alike. Anthropic: when signed in with a plan, `claude -p` and the Agent SDK "still draw from your subscription limits" ([help article](https://support.claude.com/en/articles/15036540-use-the-claude-agent-sdk-with-your-claude-plan)). The sidebar shows how much of each plan is used, from what the CLIs themselves report. Posterior never reads or sends your login tokens.
 
-- **Claude Code:** the 5-hour and weekly limits Claude Code passes to its status line ([docs](https://code.claude.com/docs/en/statusline)). Claude sessions started by Consensus get a session-only status line (`--settings`) that saves them, then runs your own status line if you have one. Shows up after Claude's first answer in a Consensus terminal.
+- **Claude Code:** the 5-hour and weekly limits Claude Code passes to its status line ([docs](https://code.claude.com/docs/en/statusline)). Claude sessions started by Posterior get a session-only status line (`--settings`) that saves them, then runs your own status line if you have one. Shows up after Claude's first answer in a Posterior terminal.
 - **Codex:** the `rate_limits` Codex writes into its own session files (`~/.codex/sessions`) after each reply, wherever you use Codex.
 - **Kimi Code:** Kimi's local server, used the way Kimi's protocol guide tells other apps to: `kimi web --port 0 --json`, then `GET /api/v1/oauth/usage`. Kimi makes the call with its own login.
 
@@ -144,13 +144,13 @@ Under each agent's name, a pane shows the tokens its conversation has used and w
 
 ## Terms of use
 
-Consensus never sees or stores your logins: it runs each provider's unmodified CLI, which signs in through its own flow. What the providers say:
+Posterior never sees or stores your logins: it runs each provider's unmodified CLI, which signs in through its own flow. What the providers say:
 
 - **Claude Code:** signing in to the unmodified Claude Code binary with your own subscription is explicitly allowed, including where another app hosts it. Third-party apps may not offer Claude.ai login or handle Claude credentials themselves. Plan limits assume ordinary, individual use. ([Legal and compliance](https://code.claude.com/docs/en/legal-and-compliance))
 - **Codex:** `codex exec` is the official way to run Codex from scripts. It reuses your saved sign-in, though OpenAI recommends API keys for automation. ([Authentication](https://learn.chatgpt.com/docs/auth), [Non-interactive mode](https://learn.chatgpt.com/docs/non-interactive-mode))
 - **Kimi Code:** "Kimi Code subscriptions are for personal interactive use only", and non-interactive automation isn't allowed. Use Kimi in terminal mode; the composer warns if it is on a background panel. ([Community guidelines](https://www.kimi.com/code/docs/en/kimi-code/community-guidelines.html))
 
-Distributing Consensus to others as a product raises further questions (for example, Anthropic's commercial terms for products that run Claude Code). Check them before you do.
+Distributing Posterior to others as a product raises further questions (for example, Anthropic's commercial terms for products that run Claude Code). Check them before you do.
 
 ## Safety
 
@@ -161,7 +161,7 @@ Distributing Consensus to others as a product raises further questions (for exam
     - Kimi and Gemini keep their usual tools and ask before anything beyond reading.
     - Each CLI may ask whether you trust the folder, and it loads that folder's own instruction files (`CLAUDE.md`, `AGENTS.md`).
     - In terminals, two seats of Codex, of Kimi or of Gemini start one after the other there, a few seconds apart. Their conversations look alike on disk (the same question, from the same folder), so the app tells them apart by the order they start in; the waiting pane says which seat it waits for.
-  - **Terminals:** one persistent, empty workspace per agent, `~/Library/Application Support/Consensus/workspaces/<agent>`. The first time, Claude Code and Kimi ask whether you trust that folder. The pane shows **Asks you to trust its folder**; answer in its terminal. The app never answers these prompts for you.
+  - **Terminals:** one persistent, empty workspace per agent, `~/Library/Application Support/Posterior/workspaces/<agent>`. The first time, Claude Code and Kimi ask whether you trust that folder. The pane shows **Asks you to trust its folder**; answer in its terminal. The app never answers these prompts for you.
   - **Background:** a fresh temp folder per run, deleted afterwards (Kimi uses its workspace folder, because it records every folder it runs in).
 - **Claude Code:** `--tools=` (no tools) in knowledge mode, or only `WebSearch,WebFetch` in research mode.
 - **Codex:** `--sandbox read-only`, with sub-agents, browser, apps and computer use disabled.
@@ -180,7 +180,7 @@ Distributing Consensus to others as a product raises further questions (for exam
 
 ## Status and feedback
 
-Consensus is an early alpha.
+Posterior is an early alpha.
 
 - [`changelog/unreleased.md`](changelog/unreleased.md): what has changed since the last release.
 - [`ISSUES.md`](ISSUES.md): every request so far with its status, including what is planned.

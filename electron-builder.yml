@@ -1,5 +1,5 @@
-appId: dev.consensus.app
-productName: Consensus
+appId: dev.posterior.app
+productName: Posterior
 copyright: Copyright © 2026 Tianyu Du
 directories:
   output: dist
@@ -30,4 +30,4 @@ mac:
   extendInfo:
     NSHumanReadableCopyright: Copyright © 2026 Tianyu Du
 dmg:
-  title: Consensus
+  title: Posterior

@@ -6,10 +6,10 @@ import type { AgentQuota, QuotaWindow } from '../shared/types'
 
 /**
  * How much of each subscription's usage limits is used, from what the CLIs
- * themselves report. Consensus never reads or sends your login tokens:
+ * themselves report. Posterior never reads or sends your login tokens:
  *
  * - Claude Code passes `rate_limits` (5-hour and 7-day) to its status line
- *   command. Claude sessions started by Consensus get a status line that saves
+ *   command. Claude sessions started by Posterior get a status line that saves
  *   that data, then runs your own status line if you have one.
  * - Codex writes `rate_limits` into its own session files after each reply.
  * - Kimi Code serves its account usage on its local protocol server
@@ -33,7 +33,7 @@ function clampPercent(value: unknown): number | null {
 // ---------------------------------------------------------------------------
 // Claude Code
 
-/** The status line Consensus gives the Claude sessions it starts (session-only, via --settings). */
+/** The status line Posterior gives the Claude sessions it starts (session-only, via --settings). */
 export function claudeStatusLineSettings(quotaDir: string): string {
   fs.mkdirSync(quotaDir, { recursive: true })
   const dataFile = path.join(quotaDir, 'claude-status.json')
@@ -42,8 +42,8 @@ export function claudeStatusLineSettings(quotaDir: string): string {
   const q = (s: string) => `'${s.replace(/'/g, `'\\''`)}'`
   const lines = [
     '#!/bin/sh',
-    '# Written by Consensus. Claude Code passes its status-line data (including',
-    "# your plan's rate limits) on stdin: save it for Consensus, then show your",
+    '# Written by Posterior. Claude Code passes its status-line data (including',
+    "# your plan's rate limits) on stdin: save it for Posterior, then show your",
     '# own status line, if you have one.',
     'input=$(cat)',
     `printf '%s' "$input" > ${q(`${dataFile}.tmp`)} && mv ${q(`${dataFile}.tmp`)} ${q(dataFile)}`
@@ -56,7 +56,7 @@ export function claudeStatusLineSettings(quotaDir: string): string {
   return JSON.stringify({ statusLine })
 }
 
-/** Your own Claude Code status line (user settings), so Consensus can keep showing it. */
+/** Your own Claude Code status line (user settings), so Posterior can keep showing it. */
 function userStatusLine(): { command: string; padding?: number; refreshInterval?: number } | null {
   const dir = process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), '.claude')
   try {
@@ -83,8 +83,8 @@ export function claudeQuota(quotaDir: string): AgentQuota {
     windows: [],
     plan: null,
     asOf: null,
-    source: "Claude Code's status line, in sessions Consensus starts",
-    note: 'Appears after Claude answers in a Consensus terminal (Pro, Max and Ultra plans).'
+    source: "Claude Code's status line, in sessions Posterior starts",
+    note: 'Appears after Claude answers in a Posterior terminal (Pro, Max and Ultra plans).'
   }
   let data: any
   let mtime = 0
@@ -358,6 +358,6 @@ export function codexAccount(bin: string, env: NodeJS.ProcessEnv): Promise<Accou
         }
       }
     })
-    send({ id: 1, method: 'initialize', params: { clientInfo: { name: 'consensus', title: 'Consensus', version: '0' } } })
+    send({ id: 1, method: 'initialize', params: { clientInfo: { name: 'posterior', title: 'Posterior', version: '0' } } })
   })
 }

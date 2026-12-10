@@ -4,6 +4,23 @@ import { runStatus, seatOf, type Run, type RunSummary, type Settings } from '../
 
 const ID_PATTERN = /^[A-Za-z0-9_-]+$/
 
+/** What the app was called until 0.1.0-alpha.2, and so what its data folder is called on a Mac that ran it then. */
+const FORMER_NAME = 'Consensus'
+
+/**
+ * The data folder of an install from before the app was renamed, if this Mac has one and has not
+ * yet started a folder under the new name. Such an install keeps its folder where it is: the
+ * agents' own conversations are filed under the workspace folders inside it, so moving it would
+ * leave them unable to be reopened. null: use the folder with the app's name.
+ *
+ * A folder counts as started once it holds `runs`, which the app makes on its first launch.
+ */
+export function formerDataFolder(appData: string, name: string, exists: (file: string) => boolean = fs.existsSync): string | null {
+  const started = (folder: string) => exists(path.join(folder, 'runs'))
+  const former = path.join(appData, FORMER_NAME)
+  return !started(path.join(appData, name)) && started(former) ? former : null
+}
+
 /** Runs are plain JSON files, one per run, in the app's userData folder. */
 export class Store {
   readonly runsDir: string

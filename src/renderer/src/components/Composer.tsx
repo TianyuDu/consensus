@@ -318,7 +318,7 @@ export function Composer({ agents, settings, draft, onStart, onSettingsChange }:
         {!anyUsable && agents.length > 0 && (
           <div className="error-box">
             No agent CLIs were found. Install Claude Code (`claude`) or Codex (`codex`), sign in once in a terminal, then
-            reopen Consensus. If they are installed in an unusual place, set the path in Settings.
+            reopen Posterior. If they are installed in an unusual place, set the path in Settings.
           </div>
         )}
 

@@ -1,13 +1,13 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { seatDetail, seatOf, type AgentId, type ConsensusApi, type Run, type Seat } from '../../shared/types'
+import { seatDetail, seatOf, type AgentId, type PosteriorApi, type Run, type Seat } from '../../shared/types'
 
 declare global {
   interface Window {
-    api: ConsensusApi
+    api: PosteriorApi
   }
 }
 
-export const api: ConsensusApi = window.api
+export const api: PosteriorApi = window.api
 
 export const AGENT_META: Record<AgentId, { name: string; vendor: string; color: string }> = {
   claude: { name: 'Claude Code', vendor: 'Anthropic', color: '#d97757' },

@@ -105,7 +105,7 @@ export interface InteractiveContext {
   folder?: string
   /** A fresh UUID, for CLIs that let us choose the session id. */
   sessionId: string
-  /** Claude Code: session-only settings (JSON) that add Consensus's status line for plan usage. */
+  /** Claude Code: session-only settings (JSON) that add Posterior's status line for plan usage. */
   claudeSettings?: string
 }
 
@@ -603,8 +603,8 @@ const KIMI_HOOK_MESSAGE = /^[A-Za-z]+ hook( blocked)?\n\n/
 function kimiAgentFile(ctx: InvocationContext): string {
   if (ctx.role === 'admin') {
     return `---
-name: consensus-administrator
-description: Compares the answers of an expert panel in the Consensus app.
+name: posterior-administrator
+description: Compares the answers of an expert panel in the Posterior app.
 tools: []
 ---
 
@@ -613,8 +613,8 @@ You are the administrator of an expert panel. Several models answered the same q
   }
   const tools = ctx.research ? '[WebSearch, FetchURL]' : '[]'
   return `---
-name: consensus-panelist
-description: Answers one question as a member of an expert panel in the Consensus app.
+name: posterior-panelist
+description: Answers one question as a member of an expert panel in the Posterior app.
 tools: ${tools}
 ---
 
@@ -678,7 +678,7 @@ const kimi: AgentDriver = {
     env: (ctx) => (ctx.effort ? { KIMI_MODEL_THINKING_EFFORT: ctx.effort } : undefined)
   },
   invocation(ctx) {
-    const agentFile = path.join(ctx.cwd, `consensus-${ctx.role}.md`)
+    const agentFile = path.join(ctx.cwd, `posterior-${ctx.role}.md`)
     fs.writeFileSync(agentFile, kimiAgentFile(ctx))
     const args = ['-p', ctx.prompt, '--output-format', 'stream-json', '--agent-file', agentFile]
     if (ctx.model) args.push('-m', ctx.model)

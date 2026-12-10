@@ -1,5 +1,5 @@
 import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron'
-import type { ConsensusApi, MenuAction, Run } from '../shared/types'
+import type { PosteriorApi, MenuAction, Run } from '../shared/types'
 
 function subscribe<T extends unknown[]>(channel: string, cb: (...args: T) => void): () => void {
   const listener = (_event: IpcRendererEvent, ...args: unknown[]) => cb(...(args as T))
@@ -9,7 +9,7 @@ function subscribe<T extends unknown[]>(channel: string, cb: (...args: T) => voi
   }
 }
 
-const api: ConsensusApi = {
+const api: PosteriorApi = {
   detectAgents: (refresh) => ipcRenderer.invoke('agents:detect', refresh),
   getSettings: () => ipcRenderer.invoke('settings:get'),
   saveSettings: (settings) => ipcRenderer.invoke('settings:save', settings),

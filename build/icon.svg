@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
-  <!-- The Consensus app icon: four lenses of glass in the agents' colours on a tile of ink. Their light
+  <!-- The Posterior app icon: four lenses of glass in the agents' colours on a tile of ink. Their light
        adds up where they overlap, and it is white where all four meet, which is where the check sits.
        `npm run icon` renders this file into icon.png and icon.icns. -->
   <defs>

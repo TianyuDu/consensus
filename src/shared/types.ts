@@ -271,7 +271,7 @@ export interface StartRunInput {
 
 export type MenuAction = 'new' | 'settings'
 
-export interface ConsensusApi {
+export interface PosteriorApi {
   detectAgents(refresh?: boolean): Promise<AgentInfo[]>
   getSettings(): Promise<Settings>
   saveSettings(settings: Settings): Promise<Settings>

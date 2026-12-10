@@ -29,14 +29,21 @@ import { DRIVERS, driverFor } from './agents'
 import { openDevWindow, type DevWindow } from './devWindow'
 import { agentEnv, commandVersion, which } from './env'
 import { Orchestrator } from './orchestrator'
-import { settleInterrupted, Store } from './store'
+import { formerDataFolder, settleInterrupted, Store } from './store'
 import { modelCatalog, validEffort, validModel, agyCatalog } from './models'
 import { claudeAccount, claudeQuota, claudeStatusLineSettings, codexAccount, codexQuota, kimiQuota, type AccountInfo } from './quota'
 import { TerminalManager } from './terminals'
 import { backfillUsage } from './transcripts'
 import { isNewer, latestVersion, updateHint } from './updates'
 
-app.setName('Consensus')
+app.setName('Posterior')
+
+// An install from before the rename keeps its data folder (see formerDataFolder). A test copy
+// names its own folder with --user-data-dir, and that is left alone.
+if (!app.commandLine.hasSwitch('user-data-dir')) {
+  const former = formerDataFolder(app.getPath('appData'), app.getName())
+  if (former) app.setPath('userData', former)
+}
 
 /**
  * `--hidden`: the window is never put on screen and the app stays out of the Dock. A copy started
@@ -181,7 +188,7 @@ function createWindow(): void {
     minWidth: 1000,
     minHeight: 640,
     show: false,
-    title: 'Consensus',
+    title: 'Posterior',
     titleBarStyle: 'hiddenInset',
     trafficLightPosition: { x: 18, y: 20 },
     vibrancy: 'sidebar',
@@ -241,7 +248,7 @@ function buildMenu(): void {
   }
   const template: MenuItemConstructorOptions[] = [
     {
-      label: 'Consensus',
+      label: 'Posterior',
       submenu: [
         { role: 'about' },
         { type: 'separator' },
@@ -476,7 +483,7 @@ app.whenReady().then(() => {
   terminals = new TerminalManager((id, data, reset) => send('term:data', id, data, reset))
   orchestrator = new Orchestrator({
     store,
-    tempRoot: path.join(app.getPath('temp'), 'consensus-runs'),
+    tempRoot: path.join(app.getPath('temp'), 'posterior-runs'),
     workspaceRoot: path.join(app.getPath('userData'), 'workspaces'),
     terminals,
     claudeSettings: () => claudeStatusLineSettings(path.join(app.getPath('userData'), 'quota')),
@@ -487,7 +494,7 @@ app.whenReady().then(() => {
   })
 
   app.setAboutPanelOptions({
-    applicationName: 'Consensus',
+    applicationName: 'Posterior',
     applicationVersion: app.getVersion(),
     credits: 'Ask a panel of AI agents. An administrator collects their answers.'
   })

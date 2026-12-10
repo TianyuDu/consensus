@@ -1,6 +1,6 @@
 {
-  "name": "consensus",
-  "productName": "Consensus",
+  "name": "posterior",
+  "productName": "Posterior",
   "version": "0.1.0-alpha.1",
   "description": "Ask a panel of AI agents (Claude Code, Codex, Gemini, Kimi) the same question; an administrator collects their answers into a consensus and a factor-by-model matrix.",
   "author": "Tianyu Du",

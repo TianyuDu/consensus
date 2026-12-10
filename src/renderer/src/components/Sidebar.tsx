@@ -84,7 +84,7 @@ export function Sidebar({ runs, activeId, agents, quotas, onSelect, onDelete, on
       <div className="brand">
         <Logo size={26} />
         <div>
-          <div className="brand-name">Consensus</div>
+          <div className="brand-name">Posterior</div>
           <div className="brand-sub">A panel of AI agents</div>
         </div>
       </div>
@@ -151,7 +151,7 @@ export function Sidebar({ runs, activeId, agents, quotas, onSelect, onDelete, on
                 {agent.installed && agent.update && (
                   <span
                     className="update-tag"
-                    title={`Version ${agent.update.version} of ${agent.name} is available. Consensus can't update it for you: open a terminal and run\n${agent.update.command}`}
+                    title={`Version ${agent.update.version} of ${agent.name} is available. Posterior can't update it for you: open a terminal and run\n${agent.update.command}`}
                   >
                     Update available
                     <CircleQuestionMark size={11} />

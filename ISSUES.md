@@ -286,6 +286,6 @@ Consensus is also the name of an existing AI search engine for research, whose c
 
 The released `.dmg` was built on another Mac and could not be inspected, so the owner wants it rebuilt. It waits for #68: the name is in the app and in the file name, so the build comes after the name is settled.
 
-## #70 Rename the app to Posterior (in progress, 2026-12-10)
+## #70 Rename the app to Posterior (done, 2026-12-10)
 
-The owner chose the name Posterior (#68). The app's name changes everywhere it is shown or built: the window, the menus, the bundle and its id, the download's file name, the README, the website and the notes. The report's consensus score keeps its name, since it measures consensus. Saved panels and settings must stay reachable.
+The owner chose the name Posterior (#68). The app's name changed everywhere it is shown or built: the window, the menus, the bundle and its id, the download's file name, the README, the website and the notes. The report's consensus score keeps its name, since it measures consensus. Saved panels and settings stay reachable: a Mac that ran the app as Consensus keeps using that data folder, because moving it would leave the agents' saved conversations unable to be reopened; a new install uses a folder named Posterior. Checked in hidden copies with made-up home folders, one holding an old data folder and one empty. The repository on GitHub still has the old name, which is the owner's to change, and the published download is still the one built as Consensus until #69.
