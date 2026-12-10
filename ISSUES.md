@@ -265,3 +265,7 @@ The owner asked whether there is a public-facing website. There is none: no site
 ## #64 A public website (done, 2026-12-10)
 
 The owner asked for a simple public website for the app. It is one static page, `docs/index.html`, with no scripts: the headline, how a panel runs, what the report gives, the README's three pictures, what you need and links to the download and the source, in the app's glass look, light and dark. Checked by rendering it off screen; not seen in a browser, and not online: that needs the repository made public (GitHub Pages can then serve the `docs` folder) or other hosting, which stays the owner's decision.
+
+## #65 What to change before the repository goes public (in progress, 2026-12-10)
+
+The owner asked whether anything needs changing before they make the repository public. The files, the git history, the pictures, the release and the GitHub settings are being checked for private details and for anything that reads wrongly in public.
