@@ -282,9 +282,9 @@ The check in #65 found that the sidebar never drew the account line that #32, th
 
 Consensus is also the name of an existing AI search engine for research, whose company filed a trademark for it, so the owner asked for a better name. Candidates were researched for products that already use them and put to the owner; nothing is renamed until they choose. A first round offered Triangulate, Wideband, Plenum and Conclave. The owner then asked for names drawn from the economics literature: Condorcet, Focal Point, Borda, Common Prior, Tâtonnement and Representative Agent. A third round followed the owner's own idea, names about belief: Posterior, Credence, Posteriori, Priors, Sufficient Statistic and Martingale. The owner ruled Martingale out, since a panel's belief is formed in one update and not along a path, and chose Posterior: the belief held after one update on all the evidence.
 
-## #69 Rebuild the download on this Mac (planned, 2026-12-10)
+## #69 Rebuild the download on this Mac (done, 2026-12-10)
 
-The released `.dmg` was built on another Mac and could not be inspected, so the owner wants it rebuilt. It waits for #68: the name is in the app and in the file name, so the build comes after the name is settled.
+The released `.dmg` was built on another Mac and could not be inspected, so the owner wanted it rebuilt. After the rename (#70) the version was set to `0.1.0-alpha.2` and `npm run dist` built `Posterior-0.1.0-alpha.2-arm64.dmg` on the owner's Mac (116 MB, SHA-256 `4ec5064547ed6bef0c99aa4c1d43badd402ee2647be13ba2acadfc7153160272`). Tested from the disk image, hidden and on a fresh profile: the app starts as Posterior 0.1.0-alpha.2 with the bundle id `dev.posterior.app`, finds the four agents, starts a terminal from its main process, carries the new icon and a valid ad-hoc signature, and holds no user name or home path of the Mac it was built on. It is not published: the file is in `dist/`, which is not committed, and the release on GitHub is still `v0.1.0-alpha.1` under the old name until the owner says to publish.
 
 ## #70 Rename the app to Posterior (done, 2026-12-10)
 
