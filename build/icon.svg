@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
-  <!-- The Posterior app icon: four lenses of glass in the agents' colours on a tile of ink. Their light
-       adds up where they overlap, and it is white where all four meet, which is where the check sits.
+  <!-- The Posterior app icon: on a tile of ink, each agent's answer is a wide curve of glass in its
+       colour, and one narrow white curve rises where they overlap: the belief after seeing them all.
        `npm run icon` renders this file into icon.png and icon.icns. -->
   <defs>
     <!-- The tile of the macOS icon grid. -->
@@ -12,8 +12,8 @@
     <filter id="tile-shadow" x="-10%" y="-10%" width="120%" height="125%" color-interpolation-filters="sRGB">
       <feDropShadow dx="0" dy="12" stdDeviation="14" flood-color="#000000" flood-opacity="0.3"/>
     </filter>
-    <filter id="soft" x="-40%" y="-40%" width="180%" height="180%" color-interpolation-filters="sRGB">
-      <feGaussianBlur stdDeviation="18"/>
+    <filter id="glow" x="-60%" y="-40%" width="220%" height="180%" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="26"/>
     </filter>
 
     <linearGradient id="ink" x1="0" y1="0" x2="0" y2="1">
@@ -30,68 +30,50 @@
       <stop offset="0.35" stop-color="#ffffff" stop-opacity="0.08"/>
       <stop offset="1" stop-color="#ffffff" stop-opacity="0.12"/>
     </linearGradient>
-    <!-- Light on a lens's edge: brightest toward the light, at the top left. -->
-    <linearGradient id="lens-rim" x1="0.15" y1="0.1" x2="0.85" y2="0.9">
-      <stop offset="0" stop-color="#ffffff" stop-opacity="0.85"/>
-      <stop offset="0.45" stop-color="#ffffff" stop-opacity="0.05"/>
-      <stop offset="1" stop-color="#ffffff" stop-opacity="0.35"/>
+    <linearGradient id="posterior" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0.78"/>
     </linearGradient>
-    <radialGradient id="core" cx="0.5" cy="0.5" r="0.5">
-      <stop offset="0" stop-color="#ffffff" stop-opacity="1"/>
-      <stop offset="0.45" stop-color="#ffffff" stop-opacity="0.55"/>
-      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
-    </radialGradient>
-
-    <!-- A lens is its agent's colour, a little lighter toward the light and darker at the far edge. -->
-    <radialGradient id="claude" cx="0.4" cy="0.36" r="0.75">
-      <stop offset="0" stop-color="#de876b"/>
-      <stop offset="0.6" stop-color="#d97757"/>
-      <stop offset="1" stop-color="#c36b4e"/>
-    </radialGradient>
-    <radialGradient id="gemini" cx="0.4" cy="0.36" r="0.75">
-      <stop offset="0" stop-color="#619bf7"/>
-      <stop offset="0.6" stop-color="#4c8df6"/>
-      <stop offset="1" stop-color="#447fdd"/>
-    </radialGradient>
-    <radialGradient id="kimi" cx="0.4" cy="0.36" r="0.75">
-      <stop offset="0" stop-color="#9970f7"/>
-      <stop offset="0.6" stop-color="#8b5cf6"/>
-      <stop offset="1" stop-color="#7d53dd"/>
-    </radialGradient>
-    <radialGradient id="codex" cx="0.4" cy="0.36" r="0.75">
-      <stop offset="0" stop-color="#2dae8e"/>
-      <stop offset="0.6" stop-color="#10a37f"/>
-      <stop offset="1" stop-color="#0e9372"/>
-    </radialGradient>
+    <!-- An answer is its agent's colour, thinner toward the baseline. -->
+    <linearGradient id="claude" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#d97757"/>
+      <stop offset="1" stop-color="#d97757" stop-opacity="0.55"/>
+    </linearGradient>
+    <linearGradient id="kimi" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8b5cf6"/>
+      <stop offset="1" stop-color="#8b5cf6" stop-opacity="0.55"/>
+    </linearGradient>
+    <linearGradient id="gemini" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4c8df6"/>
+      <stop offset="1" stop-color="#4c8df6" stop-opacity="0.55"/>
+    </linearGradient>
+    <linearGradient id="codex" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#10a37f"/>
+      <stop offset="1" stop-color="#10a37f" stop-opacity="0.55"/>
+    </linearGradient>
   </defs>
 
   <use href="#tile" fill="url(#ink)" filter="url(#tile-shadow)"/>
   <g clip-path="url(#in-tile)">
-    <!-- The lenses' shadows on the tile. -->
-    <g fill="#000000" opacity="0.55" filter="url(#soft)">
-      <circle cx="402" cy="418" r="212"/>
-      <circle cx="622" cy="418" r="212"/>
-      <circle cx="402" cy="638" r="212"/>
-      <circle cx="622" cy="638" r="212"/>
-    </g>
-    <!-- The lenses. `screen` adds their light where they overlap. Neighbours are chosen for how their
-         light mixes: orange and green make khaki, so Claude and Codex sit across from each other. -->
+    <!-- The answers, in the order the colours mix best. `screen` adds their light where they overlap. -->
     <g style="isolation:isolate">
-      <circle cx="402" cy="402" r="212" fill="url(#claude)" opacity="0.94" style="mix-blend-mode:screen"/>
-      <circle cx="622" cy="402" r="212" fill="url(#gemini)" opacity="0.94" style="mix-blend-mode:screen"/>
-      <circle cx="402" cy="622" r="212" fill="url(#kimi)" opacity="0.94" style="mix-blend-mode:screen"/>
-      <circle cx="622" cy="622" r="212" fill="url(#codex)" opacity="0.94" style="mix-blend-mode:screen"/>
+      <path d="M96 719.9 L104 716.4 L112 712.5 L120 708.2 L128 703.3 L136 698 L144 692.2 L152 685.9 L160 679.1 L168 671.7 L176 663.9 L184 655.6 L192 646.8 L200 637.7 L208 628.1 L216 618.3 L224 608.3 L232 598.1 L240 587.8 L248 577.5 L256 567.4 L264 557.5 L272 548 L280 538.8 L288 530.2 L296 522.3 L304 515.1 L312 508.8 L320 503.4 L328 498.9 L336 495.6 L344 493.3 L352 492.1 L360 492.1 L368 493.3 L376 495.6 L384 498.9 L392 503.4 L400 508.8 L408 515.1 L416 522.3 L424 530.2 L432 538.8 L440 548 L448 557.5 L456 567.4 L464 577.5 L472 587.8 L480 598.1 L488 608.3 L496 618.3 L504 628.1 L512 637.7 L520 646.8 L528 655.6 L536 663.9 L544 671.7 L552 679.1 L560 685.9 L568 692.2 L576 698 L584 703.3 L592 708.2 L600 712.5 L608 716.4 L616 719.9 L624 723 L632 725.8 L640 728.2 L648 730.3 L656 732.1 L664 733.7 L672 735.1 L680 736.2 L688 737.2 L696 738.1 L704 738.8 L712 739.4 L720 739.9 L728 740.3 L736 740.6 L744 740.9 L752 741.1 L760 741.3 L768 741.4 L776 741.6 L784 741.7 L792 741.7 L800 741.8 L808 741.8 L816 741.9 L824 741.9 L832 741.9 L840 741.9 L848 742 L856 742 L864 742 L872 742 L880 742 L888 742 L896 742 L904 742 L912 742 L920 742 L928 742 L928 742 L96 742 Z" fill="url(#claude)" opacity="0.9" style="mix-blend-mode:screen"/>
+      <path d="M96 738.8 L104 738.1 L112 737.4 L120 736.5 L128 735.5 L136 734.3 L144 732.9 L152 731.4 L160 729.6 L168 727.7 L176 725.4 L184 722.9 L192 720.1 L200 716.9 L208 713.4 L216 709.6 L224 705.4 L232 700.8 L240 695.8 L248 690.4 L256 684.7 L264 678.5 L272 671.9 L280 664.9 L288 657.6 L296 649.9 L304 641.9 L312 633.7 L320 625.2 L328 616.6 L336 607.9 L344 599.1 L352 590.3 L360 581.6 L368 573.1 L376 564.8 L384 556.9 L392 549.3 L400 542.2 L408 535.7 L416 529.8 L424 524.5 L432 520 L440 516.3 L448 513.4 L456 511.4 L464 510.3 L472 510 L480 510.7 L488 512.3 L496 514.7 L504 518 L512 522.2 L520 527 L528 532.6 L536 538.9 L544 545.7 L552 553 L560 560.8 L568 568.9 L576 577.3 L584 586 L592 594.7 L600 603.5 L608 612.3 L616 620.9 L624 629.5 L632 637.8 L640 646 L648 653.8 L656 661.3 L664 668.4 L672 675.2 L680 681.6 L688 687.6 L696 693.2 L704 698.4 L712 703.2 L720 707.6 L728 711.6 L736 715.2 L744 718.5 L752 721.5 L760 724.2 L768 726.6 L776 728.7 L784 730.6 L792 732.2 L800 733.6 L808 734.9 L816 736 L824 736.9 L832 737.7 L840 738.4 L848 739 L856 739.5 L864 740 L872 740.3 L880 740.6 L888 740.9 L896 741.1 L904 741.3 L912 741.4 L920 741.5 L928 741.6 L928 742 L96 742 Z" fill="url(#kimi)" opacity="0.9" style="mix-blend-mode:screen"/>
+      <path d="M96 741.9 L104 741.8 L112 741.8 L120 741.7 L128 741.6 L136 741.5 L144 741.4 L152 741.2 L160 741 L168 740.8 L176 740.5 L184 740.2 L192 739.8 L200 739.3 L208 738.7 L216 738 L224 737.2 L232 736.2 L240 735.1 L248 733.8 L256 732.3 L264 730.6 L272 728.6 L280 726.4 L288 723.8 L296 720.9 L304 717.7 L312 714.1 L320 710 L328 705.6 L336 700.7 L344 695.4 L352 689.6 L360 683.3 L368 676.6 L376 669.4 L384 661.8 L392 653.8 L400 645.3 L408 636.5 L416 627.4 L424 618.1 L432 608.5 L440 598.9 L448 589.2 L456 579.5 L464 570 L472 560.7 L480 551.7 L488 543.1 L496 535 L504 527.6 L512 520.8 L520 514.7 L528 509.6 L536 505.3 L544 501.9 L552 499.6 L560 498.3 L568 498 L576 498.8 L584 500.6 L592 503.5 L600 507.3 L608 512 L616 517.7 L624 524.1 L632 531.2 L640 539 L648 547.3 L656 556.1 L664 565.3 L672 574.7 L680 584.3 L688 594 L696 603.7 L704 613.3 L712 622.8 L720 632 L728 641 L736 649.6 L744 657.8 L752 665.7 L760 673.1 L768 680 L776 686.5 L784 692.6 L792 698.1 L800 703.2 L808 707.9 L816 712.1 L824 715.9 L832 719.3 L840 722.4 L848 725.1 L856 727.5 L864 729.6 L872 731.5 L880 733.1 L888 734.5 L896 735.7 L904 736.7 L912 737.6 L920 738.4 L928 739 L928 742 L96 742 Z" fill="url(#gemini)" opacity="0.9" style="mix-blend-mode:screen"/>
+      <path d="M96 742 L104 742 L112 742 L120 742 L128 742 L136 742 L144 742 L152 742 L160 742 L168 742 L176 742 L184 742 L192 741.9 L200 741.9 L208 741.9 L216 741.9 L224 741.8 L232 741.8 L240 741.7 L248 741.6 L256 741.5 L264 741.4 L272 741.3 L280 741.1 L288 740.8 L296 740.5 L304 740.2 L312 739.7 L320 739.2 L328 738.6 L336 737.8 L344 736.9 L352 735.8 L360 734.6 L368 733.1 L376 731.4 L384 729.4 L392 727.1 L400 724.5 L408 721.6 L416 718.2 L424 714.4 L432 710.2 L440 705.5 L448 700.3 L456 694.6 L464 688.3 L472 681.5 L480 674.2 L488 666.4 L496 658.1 L504 649.2 L512 640 L520 630.3 L528 620.4 L536 610.1 L544 599.7 L552 589.2 L560 578.6 L568 568.2 L576 558 L584 548.1 L592 538.7 L600 529.8 L608 521.6 L616 514.1 L624 507.5 L632 501.8 L640 497.2 L648 493.7 L656 491.3 L664 490.1 L672 490.1 L680 491.3 L688 493.7 L696 497.2 L704 501.8 L712 507.5 L720 514.1 L728 521.6 L736 529.8 L744 538.7 L752 548.1 L760 558 L768 568.2 L776 578.6 L784 589.2 L792 599.7 L800 610.1 L808 620.4 L816 630.3 L824 640 L832 649.2 L840 658.1 L848 666.4 L856 674.2 L864 681.5 L872 688.3 L880 694.6 L888 700.3 L896 705.5 L904 710.2 L912 714.4 L920 718.2 L928 721.6 L928 742 L96 742 Z" fill="url(#codex)" opacity="0.9" style="mix-blend-mode:screen"/>
     </g>
-    <g fill="none" stroke="url(#lens-rim)" stroke-width="4">
-      <circle cx="402" cy="402" r="210"/>
-      <circle cx="622" cy="402" r="210"/>
-      <circle cx="402" cy="622" r="210"/>
-      <circle cx="622" cy="622" r="210"/>
+    <!-- Light on each answer's edge. make-icon.cjs leaves this group out of the smallest sizes, where
+         the lines are too fine to read. -->
+    <g id="fine" fill="none" stroke="#ffffff" stroke-opacity="0.32" stroke-width="3">
+      <path d="M96 719.9 L104 716.4 L112 712.5 L120 708.2 L128 703.3 L136 698 L144 692.2 L152 685.9 L160 679.1 L168 671.7 L176 663.9 L184 655.6 L192 646.8 L200 637.7 L208 628.1 L216 618.3 L224 608.3 L232 598.1 L240 587.8 L248 577.5 L256 567.4 L264 557.5 L272 548 L280 538.8 L288 530.2 L296 522.3 L304 515.1 L312 508.8 L320 503.4 L328 498.9 L336 495.6 L344 493.3 L352 492.1 L360 492.1 L368 493.3 L376 495.6 L384 498.9 L392 503.4 L400 508.8 L408 515.1 L416 522.3 L424 530.2 L432 538.8 L440 548 L448 557.5 L456 567.4 L464 577.5 L472 587.8 L480 598.1 L488 608.3 L496 618.3 L504 628.1 L512 637.7 L520 646.8 L528 655.6 L536 663.9 L544 671.7 L552 679.1 L560 685.9 L568 692.2 L576 698 L584 703.3 L592 708.2 L600 712.5 L608 716.4 L616 719.9 L624 723 L632 725.8 L640 728.2 L648 730.3 L656 732.1 L664 733.7 L672 735.1 L680 736.2 L688 737.2 L696 738.1 L704 738.8 L712 739.4 L720 739.9 L728 740.3 L736 740.6 L744 740.9 L752 741.1 L760 741.3 L768 741.4 L776 741.6 L784 741.7 L792 741.7 L800 741.8 L808 741.8 L816 741.9 L824 741.9 L832 741.9 L840 741.9 L848 742 L856 742 L864 742 L872 742 L880 742 L888 742 L896 742 L904 742 L912 742 L920 742 L928 742"/>
+      <path d="M96 738.8 L104 738.1 L112 737.4 L120 736.5 L128 735.5 L136 734.3 L144 732.9 L152 731.4 L160 729.6 L168 727.7 L176 725.4 L184 722.9 L192 720.1 L200 716.9 L208 713.4 L216 709.6 L224 705.4 L232 700.8 L240 695.8 L248 690.4 L256 684.7 L264 678.5 L272 671.9 L280 664.9 L288 657.6 L296 649.9 L304 641.9 L312 633.7 L320 625.2 L328 616.6 L336 607.9 L344 599.1 L352 590.3 L360 581.6 L368 573.1 L376 564.8 L384 556.9 L392 549.3 L400 542.2 L408 535.7 L416 529.8 L424 524.5 L432 520 L440 516.3 L448 513.4 L456 511.4 L464 510.3 L472 510 L480 510.7 L488 512.3 L496 514.7 L504 518 L512 522.2 L520 527 L528 532.6 L536 538.9 L544 545.7 L552 553 L560 560.8 L568 568.9 L576 577.3 L584 586 L592 594.7 L600 603.5 L608 612.3 L616 620.9 L624 629.5 L632 637.8 L640 646 L648 653.8 L656 661.3 L664 668.4 L672 675.2 L680 681.6 L688 687.6 L696 693.2 L704 698.4 L712 703.2 L720 707.6 L728 711.6 L736 715.2 L744 718.5 L752 721.5 L760 724.2 L768 726.6 L776 728.7 L784 730.6 L792 732.2 L800 733.6 L808 734.9 L816 736 L824 736.9 L832 737.7 L840 738.4 L848 739 L856 739.5 L864 740 L872 740.3 L880 740.6 L888 740.9 L896 741.1 L904 741.3 L912 741.4 L920 741.5 L928 741.6"/>
+      <path d="M96 741.9 L104 741.8 L112 741.8 L120 741.7 L128 741.6 L136 741.5 L144 741.4 L152 741.2 L160 741 L168 740.8 L176 740.5 L184 740.2 L192 739.8 L200 739.3 L208 738.7 L216 738 L224 737.2 L232 736.2 L240 735.1 L248 733.8 L256 732.3 L264 730.6 L272 728.6 L280 726.4 L288 723.8 L296 720.9 L304 717.7 L312 714.1 L320 710 L328 705.6 L336 700.7 L344 695.4 L352 689.6 L360 683.3 L368 676.6 L376 669.4 L384 661.8 L392 653.8 L400 645.3 L408 636.5 L416 627.4 L424 618.1 L432 608.5 L440 598.9 L448 589.2 L456 579.5 L464 570 L472 560.7 L480 551.7 L488 543.1 L496 535 L504 527.6 L512 520.8 L520 514.7 L528 509.6 L536 505.3 L544 501.9 L552 499.6 L560 498.3 L568 498 L576 498.8 L584 500.6 L592 503.5 L600 507.3 L608 512 L616 517.7 L624 524.1 L632 531.2 L640 539 L648 547.3 L656 556.1 L664 565.3 L672 574.7 L680 584.3 L688 594 L696 603.7 L704 613.3 L712 622.8 L720 632 L728 641 L736 649.6 L744 657.8 L752 665.7 L760 673.1 L768 680 L776 686.5 L784 692.6 L792 698.1 L800 703.2 L808 707.9 L816 712.1 L824 715.9 L832 719.3 L840 722.4 L848 725.1 L856 727.5 L864 729.6 L872 731.5 L880 733.1 L888 734.5 L896 735.7 L904 736.7 L912 737.6 L920 738.4 L928 739"/>
+      <path d="M96 742 L104 742 L112 742 L120 742 L128 742 L136 742 L144 742 L152 742 L160 742 L168 742 L176 742 L184 742 L192 741.9 L200 741.9 L208 741.9 L216 741.9 L224 741.8 L232 741.8 L240 741.7 L248 741.6 L256 741.5 L264 741.4 L272 741.3 L280 741.1 L288 740.8 L296 740.5 L304 740.2 L312 739.7 L320 739.2 L328 738.6 L336 737.8 L344 736.9 L352 735.8 L360 734.6 L368 733.1 L376 731.4 L384 729.4 L392 727.1 L400 724.5 L408 721.6 L416 718.2 L424 714.4 L432 710.2 L440 705.5 L448 700.3 L456 694.6 L464 688.3 L472 681.5 L480 674.2 L488 666.4 L496 658.1 L504 649.2 L512 640 L520 630.3 L528 620.4 L536 610.1 L544 599.7 L552 589.2 L560 578.6 L568 568.2 L576 558 L584 548.1 L592 538.7 L600 529.8 L608 521.6 L616 514.1 L624 507.5 L632 501.8 L640 497.2 L648 493.7 L656 491.3 L664 490.1 L672 490.1 L680 491.3 L688 493.7 L696 497.2 L704 501.8 L712 507.5 L720 514.1 L728 521.6 L736 529.8 L744 538.7 L752 548.1 L760 558 L768 568.2 L776 578.6 L784 589.2 L792 599.7 L800 610.1 L808 620.4 L816 630.3 L824 640 L832 649.2 L840 658.1 L848 666.4 L856 674.2 L864 681.5 L872 688.3 L880 694.6 L888 700.3 L896 705.5 L904 710.2 L912 714.4 L920 718.2 L928 721.6"/>
     </g>
-    <!-- Where all four overlap: white, with a glow, and the check. make-icon.cjs leaves the check out
-         of the smallest sizes, where it is too fine to read. -->
-    <circle cx="512" cy="512" r="120" fill="url(#core)" style="mix-blend-mode:screen"/>
-    <path id="check" d="M459 518 l37 37 l69 -76" fill="none" stroke="#1c1c1e" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- The posterior: narrower and taller than any answer, with a glow. -->
+    <path d="M96 742 L104 742 L112 742 L120 742 L128 742 L136 742 L144 742 L152 742 L160 742 L168 742 L176 742 L184 742 L192 742 L200 742 L208 742 L216 742 L224 742 L232 742 L240 742 L248 742 L256 742 L264 742 L272 742 L280 742 L288 742 L296 742 L304 741.9 L312 741.8 L320 741.7 L328 741.5 L336 741 L344 740.3 L352 739.2 L360 737.4 L368 734.6 L376 730.4 L384 724.3 L392 715.7 L400 703.9 L408 688.2 L416 667.9 L424 642.5 L432 611.9 L440 576.1 L448 535.7 L456 492 L464 446.8 L472 402.2 L480 360.7 L488 324.9 L496 297.4 L504 280 L512 274 L520 280 L528 297.4 L536 324.9 L544 360.7 L552 402.2 L560 446.8 L568 492 L576 535.7 L584 576.1 L592 611.9 L600 642.5 L608 667.9 L616 688.2 L624 703.9 L632 715.7 L640 724.3 L648 730.4 L656 734.6 L664 737.4 L672 739.2 L680 740.3 L688 741 L696 741.5 L704 741.7 L712 741.8 L720 741.9 L728 742 L736 742 L744 742 L752 742 L760 742 L768 742 L776 742 L784 742 L792 742 L800 742 L808 742 L816 742 L824 742 L832 742 L840 742 L848 742 L856 742 L864 742 L872 742 L880 742 L888 742 L896 742 L904 742 L912 742 L920 742 L928 742 L928 742 L96 742 Z" fill="#ffffff" opacity="0.5" filter="url(#glow)"/>
+    <path d="M96 742 L104 742 L112 742 L120 742 L128 742 L136 742 L144 742 L152 742 L160 742 L168 742 L176 742 L184 742 L192 742 L200 742 L208 742 L216 742 L224 742 L232 742 L240 742 L248 742 L256 742 L264 742 L272 742 L280 742 L288 742 L296 742 L304 741.9 L312 741.8 L320 741.7 L328 741.5 L336 741 L344 740.3 L352 739.2 L360 737.4 L368 734.6 L376 730.4 L384 724.3 L392 715.7 L400 703.9 L408 688.2 L416 667.9 L424 642.5 L432 611.9 L440 576.1 L448 535.7 L456 492 L464 446.8 L472 402.2 L480 360.7 L488 324.9 L496 297.4 L504 280 L512 274 L520 280 L528 297.4 L536 324.9 L544 360.7 L552 402.2 L560 446.8 L568 492 L576 535.7 L584 576.1 L592 611.9 L600 642.5 L608 667.9 L616 688.2 L624 703.9 L632 715.7 L640 724.3 L648 730.4 L656 734.6 L664 737.4 L672 739.2 L680 740.3 L688 741 L696 741.5 L704 741.7 L712 741.8 L720 741.9 L728 742 L736 742 L744 742 L752 742 L760 742 L768 742 L776 742 L784 742 L792 742 L800 742 L808 742 L816 742 L824 742 L832 742 L840 742 L848 742 L856 742 L864 742 L872 742 L880 742 L888 742 L896 742 L904 742 L912 742 L920 742 L928 742 L928 742 L96 742 Z" fill="url(#posterior)"/>
+    <rect x="96" y="742" width="832" height="5" fill="#ffffff" opacity="0.5"/>
     <!-- Light on the tile itself. -->
     <use href="#tile" fill="url(#sheen)"/>
     <use href="#tile" fill="none" stroke="url(#tile-rim)" stroke-width="6"/>

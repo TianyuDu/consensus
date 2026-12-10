@@ -20,14 +20,14 @@ const SIZES = [
   ['icon_512x512@2x', 1024]
 ]
 
-/** Below this many pixels the check is too fine to read, and the icon is drawn without it. */
+/** Below this many pixels the fine lines can't be read, and the icon is drawn without them. */
 const PLAIN_UP_TO = 32
 
 app.dock?.hide()
 
-/** The icon at 1024 px. `plain` leaves out the check (the element with id "check"). */
+/** The icon at 1024 px. `plain` leaves out the fine lines (the element with id "fine"). */
 async function render(win, svg, plain) {
-  const style = plain ? '<style>#check{display:none}</style>' : ''
+  const style = plain ? '<style>#fine{display:none}</style>' : ''
   const html = `<!doctype html><html><head>${style}</head><body style="margin:0;background:transparent;overflow:hidden">${svg}</body></html>`
   await win.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(html)}`)
   await new Promise((resolve) => setTimeout(resolve, 500))
