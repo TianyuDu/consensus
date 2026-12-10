@@ -289,3 +289,7 @@ The released `.dmg` was built on another Mac and could not be inspected, so the 
 ## #70 Rename the app to Posterior (done, 2026-12-10)
 
 The owner chose the name Posterior (#68). The app's name changed everywhere it is shown or built: the window, the menus, the bundle and its id, the download's file name, the README, the website and the notes. The report's consensus score keeps its name, since it measures consensus. Saved panels and settings stay reachable: a Mac that ran the app as Consensus keeps using that data folder, because moving it would leave the agents' saved conversations unable to be reopened; a new install uses a folder named Posterior. Checked in hidden copies with made-up home folders, one holding an old data folder and one empty. The README's first picture shows the sidebar, so the name in it was replaced from a capture of the renamed app, together with the mark, which in the picture still lacked the check of #62. The repository on GitHub still has the old name, which is the owner's to change, and the published download is still the one built as Consensus until #69.
+
+## #71 Publish 0.1.0-alpha.2 (in progress, 2026-12-10)
+
+The owner said to publish the download rebuilt in #69 as the pre-release `v0.1.0-alpha.2`. The README's Download section now describes it, and the changelog's unreleased list became `changelog/0.1.0-alpha.2.md`.

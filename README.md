@@ -65,11 +65,11 @@ Turn **web search** on when the answer depends on recent facts, and choose a **f
 
 ## Download
 
-An early alpha for Apple Silicon Macs is on the [Releases](https://github.com/TianyuDu/consensus/releases) page. Open the `.dmg` and drag the app to Applications.
+An early alpha for Apple Silicon Macs is on the [Releases](https://github.com/TianyuDu/consensus/releases) page: `v0.1.0-alpha.2`, from 2026-12-10. Open the `.dmg` and drag Posterior to Applications.
 
-The download is `v0.1.0-alpha.1`, from 2026-12-07, when the app was still called Consensus. This page describes `main`, which has moved on since: the name Posterior, estimates, the consensus score, the folder chip, Gemini through `agy`, the liquid glass look and a fix for Codex panes that never finished are not in the download yet. [`changelog/unreleased.md`](changelog/unreleased.md) lists everything that has changed. To use it now, build the app from source (below).
+The app isn't notarised by Apple yet, so macOS blocks it the first time. Try to open it once, then go to **System Settings → Privacy & Security** and click **Open Anyway**. If macOS instead says the app is damaged, run `xattr -dr com.apple.quarantine /Applications/Posterior.app` in Terminal.
 
-The app isn't notarised by Apple yet, so macOS blocks it the first time. Try to open it once, then go to **System Settings → Privacy & Security** and click **Open Anyway**. If macOS instead says the app is damaged, run `xattr -dr com.apple.quarantine /Applications/Consensus.app` in Terminal (the app in this download still has the former name).
+If you used the first alpha, when the app was called Consensus: Posterior keeps using the data folder that version made, so your saved panels and settings carry over, and the old app can go to the Trash. [`changelog/0.1.0-alpha.2.md`](changelog/0.1.0-alpha.2.md) lists what has changed since.
 
 On an Intel Mac, build it from source (below).
 
@@ -182,7 +182,8 @@ Distributing Posterior to others as a product raises further questions (for exam
 
 Posterior is an early alpha.
 
-- [`changelog/unreleased.md`](changelog/unreleased.md): what has changed since the last release.
+- [`changelog/0.1.0-alpha.2.md`](changelog/0.1.0-alpha.2.md): what the current download changed since the first alpha.
+- [`changelog/unreleased.md`](changelog/unreleased.md): what has changed on `main` since the current download.
 - [`ISSUES.md`](ISSUES.md): every request so far with its status, including what is planned.
 - Found a bug, or missing something? [Open an issue](https://github.com/TianyuDu/consensus/issues).
 
