@@ -305,3 +305,11 @@ The owner said to rename the repository from `consensus` to `posterior`, the las
 ## #74 Relaunch the app under its new name (done, 2026-12-10)
 
 The owner asked for their open copy to be relaunched after the rename. No agent was mid-run, so the old copy was quit and the current build started on screen; its window shows the name Posterior. The owner also asked whether the project is public and where the website is: the repository is still private, and the website is the page in `docs/`, which is not online until GitHub Pages is turned on.
+
+## #75 Make the repository public (done, 2026-12-10)
+
+The owner said to make the repository public. Before the switch the tracked files and the commits made since the check in #65 were scanned again for user names, local paths and email addresses, and none were found. The repository is public: without a login its page, the release and the download answer, the download with the size of the tested file, and the old address redirects. The website is not online yet.
+
+## #76 An icon that reflects the name Posterior (planned, 2026-12-10)
+
+The owner asked whether the icon should reflect the new name. The current mark, four lenses meeting at a check, was drawn for the name Consensus. Ideas are to be put to the owner before anything is redrawn.
