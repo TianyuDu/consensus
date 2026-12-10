@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Consensus: ask a panel of AI agents</title>
+    <meta
+      name="description"
+      content="A Mac app that asks a panel of AI agents the same question and has an administrator collect their answers into a consensus score, a summary and a factor by model matrix."
+    />
+    <link rel="icon" href="icon.png" />
+    <!-- The website: one static page, no scripts. It reuses the README's pictures in this folder.
+         Its look follows the app's: glass over a soft backdrop, the question's serif, ink as the accent. -->
+    <style>
+      :root {
+        color-scheme: light dark;
+        --font: system-ui, -apple-system, 'Helvetica Neue', sans-serif;
+        --display: Charter, 'Iowan Old Style', 'Songti SC', Georgia, serif;
+        --mono: ui-monospace, 'SF Mono', Menlo, monospace;
+        --page: #f1f1f5;
+        --text: #1c1c1e;
+        --text-2: #55555f;
+        --text-3: #7d7d87;
+        --ink: #1c1c1e;
+        --on-ink: #ffffff;
+        --glass: rgba(255, 255, 255, 0.62);
+        --rim: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 0 0 1px rgba(255, 255, 255, 0.4);
+        --edge: 0 0 0 0.5px rgba(0, 0, 0, 0.11);
+        --shadow: 0 1px 3px rgba(0, 0, 0, 0.04), 0 18px 44px -18px rgba(0, 0, 0, 0.18);
+        --rule: rgba(0, 0, 0, 0.09);
+        --glow: 0.5;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --page: #131316;
+          --text: #f2f2f4;
+          --text-2: #b4b4bd;
+          --text-3: #8b8b95;
+          --ink: #f2f2f4;
+          --on-ink: #18181a;
+          --glass: rgba(255, 255, 255, 0.07);
+          --rim: inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+          --edge: 0 0 0 0.5px rgba(0, 0, 0, 0.6);
+          --shadow: 0 1px 3px rgba(0, 0, 0, 0.3), 0 20px 48px -18px rgba(0, 0, 0, 0.7);
+          --rule: rgba(255, 255, 255, 0.1);
+          --glow: 0.28;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font: 16px/1.6 var(--font);
+        color: var(--text);
+        background: var(--page);
+        -webkit-font-smoothing: antialiased;
+      }
+      /* The backdrop the glass sits on: the four agents' colours, far out of focus. */
+      body::before {
+        content: '';
+        position: fixed;
+        inset: -20vmax;
+        z-index: -1;
+        opacity: var(--glow);
+        background:
+          radial-gradient(38vmax 38vmax at 22% 18%, #d97757, transparent 70%),
+          radial-gradient(40vmax 40vmax at 82% 14%, #4c8df6, transparent 70%),
+          radial-gradient(42vmax 42vmax at 16% 86%, #8b5cf6, transparent 70%),
+          radial-gradient(40vmax 40vmax at 86% 88%, #10a37f, transparent 70%);
+        filter: blur(60px) saturate(120%);
+      }
+      a {
+        color: inherit;
+      }
+      main {
+        max-width: 1040px;
+        margin: 0 auto;
+        padding: 0 24px 72px;
+      }
+      header {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 72px 0 40px;
+        text-align: center;
+      }
+      header img {
+        width: 112px;
+        height: 112px;
+      }
+      h1 {
+        margin: 12px 0 0;
+        font: 700 30px/1.2 var(--display);
+        letter-spacing: -0.01em;
+      }
+      .headline {
+        max-width: 16em;
+        margin: 20px 0 0;
+        font: 400 52px/1.08 var(--display);
+        letter-spacing: -0.02em;
+        text-wrap: balance;
+      }
+      .lead {
+        max-width: 36em;
+        margin: 20px 0 0;
+        color: var(--text-2);
+        font-size: 18px;
+        text-wrap: pretty;
+      }
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px;
+        margin-top: 28px;
+      }
+      .button {
+        display: inline-flex;
+        align-items: center;
+        height: 40px;
+        padding: 0 20px;
+        border-radius: 999px;
+        background: var(--glass);
+        box-shadow: var(--rim), var(--edge), 0 1px 2px rgba(0, 0, 0, 0.06);
+        font-weight: 500;
+        text-decoration: none;
+        backdrop-filter: blur(16px) saturate(180%);
+      }
+      .button.primary {
+        background: var(--ink);
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2), 0 6px 14px -5px rgba(0, 0, 0, 0.4);
+        color: var(--on-ink);
+      }
+      .note {
+        margin: 14px 0 0;
+        color: var(--text-3);
+        font-size: 13px;
+      }
+      /* A pane of glass. */
+      .pane {
+        border-radius: 24px;
+        background: var(--glass);
+        box-shadow: var(--rim), var(--edge), var(--shadow);
+        backdrop-filter: blur(22px) saturate(180%);
+      }
+      figure {
+        margin: 0;
+      }
+      .shot {
+        padding: 10px;
+      }
+      .shot img {
+        display: block;
+        width: 100%;
+        height: auto;
+        border-radius: 16px;
+      }
+      figcaption {
+        padding: 12px 14px 6px;
+        color: var(--text-2);
+        font-size: 14px;
+      }
+      section {
+        margin-top: 64px;
+      }
+      h2 {
+        margin: 0 0 20px;
+        font: 400 32px/1.15 var(--display);
+        letter-spacing: -0.015em;
+        text-wrap: balance;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 16px;
+      }
+      .card {
+        padding: 22px 24px 24px;
+      }
+      .card h3 {
+        margin: 0 0 6px;
+        font-size: 16px;
+        font-weight: 650;
+      }
+      .card p {
+        margin: 0;
+        color: var(--text-2);
+        font-size: 15px;
+      }
+      .step {
+        color: var(--text-3);
+        font: 500 12px var(--mono);
+      }
+      .pair {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+        gap: 16px;
+        align-items: start;
+      }
+      ul.plain {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+      ul.plain li {
+        padding: 12px 0;
+        border-top: 1px solid var(--rule);
+        color: var(--text-2);
+        font-size: 15px;
+      }
+      ul.plain li:first-child {
+        border-top: none;
+        padding-top: 0;
+      }
+      ul.plain strong {
+        color: var(--text);
+        font-weight: 650;
+      }
+      .dot {
+        display: inline-block;
+        width: 9px;
+        height: 9px;
+        margin-right: 8px;
+        border-radius: 50%;
+      }
+      code {
+        font: 13px var(--mono);
+      }
+      footer {
+        margin-top: 64px;
+        padding-top: 20px;
+        border-top: 1px solid var(--rule);
+        color: var(--text-3);
+        font-size: 13px;
+        text-align: center;
+      }
+      @media (max-width: 640px) {
+        .headline {
+          font-size: 38px;
+        }
+        header {
+          padding-top: 48px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <img src="icon.png" alt="The Consensus app icon" />
+        <h1>Consensus</h1>
+        <p class="headline">Any single model has blind spots. Ask the panel.</p>
+        <p class="lead">
+          A Mac app that asks a panel of AI agents the same question and has an administrator collect their answers:
+          what they agree on, where they differ, and what only one of them saw.
+        </p>
+        <div class="actions">
+          <a class="button primary" href="https://github.com/TianyuDu/consensus/releases">Download for Mac</a>
+          <a class="button" href="https://github.com/TianyuDu/consensus">Source on GitHub</a>
+        </div>
+        <p class="note">An early alpha for Apple Silicon Macs. Free and open source, under the MIT licence.</p>
+      </header>
+
+      <figure class="pane shot">
+        <img src="panel.png" alt="Three agents answering one question side by side, with the administrator waiting below" />
+        <figcaption>One question goes to every agent on the panel. The administrator starts once they have answered.</figcaption>
+      </figure>
+
+      <section>
+        <h2>How a panel runs</h2>
+        <div class="grid">
+          <div class="pane card">
+            <div class="step">1</div>
+            <h3>Ask once</h3>
+            <p>
+              Every agent you seat gets the same question at the same time: Claude Code, Codex, Kimi, and Gemini in
+              beta. Seat one twice to compare models or effort levels.
+            </p>
+          </div>
+          <div class="pane card">
+            <div class="step">2</div>
+            <h3>They answer side by side</h3>
+            <p>
+              Each agent runs in its own terminal in the window, the way you would use it yourself. Watch it, answer
+              its prompts, keep chatting.
+            </p>
+          </div>
+          <div class="pane card">
+            <div class="step">3</div>
+            <h3>An administrator collects</h3>
+            <p>
+              It reads every answer under a random label, so it can't favour a model by name, then writes one
+              report.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2>What the report gives you</h2>
+        <div class="pair">
+          <div class="pane card">
+            <ul class="plain">
+              <li><strong>A consensus score</strong> from 0 to 100, with a sentence on what the models agree on and where they differ.</li>
+              <li><strong>A summary</strong> that leads with what they agree on, then what only some raised, then where they disagree.</li>
+              <li><strong>A factor × model matrix:</strong> one row per factor, one column per model, each cell the rank that model gave it.</li>
+              <li><strong>Estimates as a spread</strong> for questions that ask for numbers: each model's range, the values inside every range, and a pooled range.</li>
+              <li><strong>Disagreements</strong>, points only one model raised, and points every model missed.</li>
+            </ul>
+          </div>
+          <figure class="pane shot">
+            <img src="estimates.png" alt="Each model's range for three quantities, with the pooled range" />
+            <figcaption>Each bar is one model's 80% range, with a dot at its most likely value.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section>
+        <figure class="pane shot">
+          <img src="matrix.png" alt="The administrator's factor × model matrix" />
+          <figcaption>The matrix groups factors by how many models raised them: all, some or one. A faint dash means a model didn't mention it.</figcaption>
+        </figure>
+      </section>
+
+      <section>
+        <h2>Your own agents, on your own Mac</h2>
+        <div class="grid">
+          <div class="pane card">
+            <h3>No API keys, no server</h3>
+            <p>The agents are the official command-line tools, running on your Mac with your own logins. Consensus never reads or sends your login tokens.</p>
+          </div>
+          <div class="pane card">
+            <h3>Your files stay yours</h3>
+            <p>By default the agents see none of your files. Choose a folder to ask about a project, and they may read it without changing it.</p>
+          </div>
+          <div class="pane card">
+            <h3>It uses your plans</h3>
+            <p>Every panel counts against your subscriptions' usage limits. The sidebar shows how much of each plan is used, as the tools themselves report it.</p>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2>What you need</h2>
+        <div class="pane card">
+          <ul class="plain">
+            <li><strong>A Mac.</strong> The download is for Apple Silicon; on an Intel Mac, build it from source.</li>
+            <li>
+              <strong>At least one agent, installed and signed in once in a terminal:</strong><br />
+              <span class="dot" style="background: #d97757"></span>Claude Code (<code>claude</code>)&emsp;
+              <span class="dot" style="background: #10a37f"></span>Codex (<code>codex</code>)&emsp;
+              <span class="dot" style="background: #8b5cf6"></span>Kimi Code (<code>kimi</code>)&emsp;
+              <span class="dot" style="background: #4c8df6"></span>Gemini, in beta (<code>agy</code>)
+            </li>
+            <li><strong>One extra step the first time.</strong> The app isn't notarised by Apple yet, so macOS blocks its first launch: open it once, then choose Open Anyway in System Settings, under Privacy &amp; Security.</li>
+          </ul>
+        </div>
+      </section>
+
+      <footer>
+        Consensus is an independent project and is not affiliated with Anthropic, OpenAI, Google or Moonshot AI. ·
+        <a href="https://github.com/TianyuDu/consensus">GitHub</a>
+      </footer>
+    </main>
+  </body>
+</html>
