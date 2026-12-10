@@ -237,3 +237,7 @@ The owner works on the same Mac while agents test, and asked that every agent be
 ## #57 A liquid glass look (done, 2026-12-09)
 
 The owner wanted the app restyled in the liquid glass style of recent macOS. The window is now a sheet of frosted glass over the desktop: the sidebar floats in it as a pane of clearer glass, the toolbar's controls sit in glass capsules that the page scrolls under and fades behind, and the question box, chips, buttons, menus and the settings sheet are panes of glass; the report stays on paper, and the look from #19 keeps its three voices, its ink accent and its printed-table rules. Checked in a hidden test copy on hand-made panels, in light and dark and with Reduce Transparency and Increase Contrast. A hidden window has no desktop behind it, so how the system's blur shows through was judged over a stand-in picture, and neither that nor how smoothly the page scrolls has been seen in a window on screen. The README's picture of the whole window still shows the look before this.
+
+## #58 Keep the glass see-through in the background (in progress, 2026-12-09)
+
+After #57 the owner asked that the window stay see-through while another app is in front. macOS otherwise draws the blur behind an inactive window as flat grey, so the glass would show the desktop only while Consensus is the active app.
