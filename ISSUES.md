@@ -250,6 +250,6 @@ After #57 the README still showed the look before it. The owner asked for its th
 
 The owner asked to have the latest version launched so they can review the glass look of #57 and #58 on screen, which no agent has seen: test copies run hidden. Their dev server was not running, so the current `main` was built and opened in a normal window, on their own data rather than a test profile, and left for them to use; the agent only checked that the window came up and does not drive it. It is a plain build with no hot reload. The owner reviewed it and said the glass looks right.
 
-## #61 A new app icon (in progress, 2026-12-09)
+## #61 A new app icon (done, 2026-12-09)
 
-With the glass look in place the owner feels the app needs a new icon. Candidates in the same style are drawn first for the owner to choose from; nothing replaces the current icon until they have picked one.
+With the glass look in place the owner felt the app needed a new icon. Three candidates in the same style were drawn (lenses that overlap, drops that run together, a round table seen from above) and the owner chose the first: four lenses of glass in the agents' colours on a tile of ink, white where all four overlap, with a check. It is now the app icon and the mark in the window; the icon script leaves the check out of the 16 and 32 px sizes, and the drawing's filters work in sRGB, which removes the steps the old icon had in its dark gradient. Checked in a hidden test copy in light and dark; the Dock icon itself has not been seen on screen. In the README's first picture the mark was replaced by pasting the new one, captured from the app, over the old, with no new live panel.

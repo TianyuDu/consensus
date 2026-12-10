@@ -1,5 +1,6 @@
 // Renders build/icon.svg into build/icon.png (1024px) and build/icon.icns.
 // Run with: npx electron scripts/make-icon.cjs   (or: npm run icon)
+// It draws off screen and keeps out of the Dock, so nothing appears while it runs.
 const { app, BrowserWindow } = require('electron')
 const fs = require('node:fs')
 const path = require('node:path')
@@ -19,7 +20,20 @@ const SIZES = [
   ['icon_512x512@2x', 1024]
 ]
 
+/** Below this many pixels the check is too fine to read, and the icon is drawn without it. */
+const PLAIN_UP_TO = 32
+
 app.dock?.hide()
+
+/** The icon at 1024 px. `plain` leaves out the check (the element with id "check"). */
+async function render(win, svg, plain) {
+  const style = plain ? '<style>#check{display:none}</style>' : ''
+  const html = `<!doctype html><html><head>${style}</head><body style="margin:0;background:transparent;overflow:hidden">${svg}</body></html>`
+  await win.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(html)}`)
+  await new Promise((resolve) => setTimeout(resolve, 500))
+  const image = await win.webContents.capturePage({ x: 0, y: 0, width: 1024, height: 1024 })
+  return image.resize({ width: 1024, height: 1024, quality: 'best' })
+}
 
 app.whenReady().then(async () => {
   try {
@@ -34,18 +48,16 @@ app.whenReady().then(async () => {
       webPreferences: { offscreen: true }
     })
     win.webContents.setFrameRate(1)
-    const html = `<!doctype html><html><body style="margin:0;background:transparent;overflow:hidden">${svg}</body></html>`
-    await win.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(html)}`)
-    await new Promise((resolve) => setTimeout(resolve, 500))
-    const image = await win.webContents.capturePage({ x: 0, y: 0, width: 1024, height: 1024 })
-    const full = image.resize({ width: 1024, height: 1024, quality: 'best' })
+    const full = await render(win, svg, false)
+    const plain = await render(win, svg, true)
     fs.writeFileSync(path.join(buildDir, 'icon.png'), full.toPNG())
 
     const iconset = path.join(buildDir, 'icon.iconset')
     fs.rmSync(iconset, { recursive: true, force: true })
     fs.mkdirSync(iconset)
     for (const [name, size] of SIZES) {
-      fs.writeFileSync(path.join(iconset, `${name}.png`), full.resize({ width: size, height: size, quality: 'best' }).toPNG())
+      const source = size <= PLAIN_UP_TO ? plain : full
+      fs.writeFileSync(path.join(iconset, `${name}.png`), source.resize({ width: size, height: size, quality: 'best' }).toPNG())
     }
     execFileSync('iconutil', ['-c', 'icns', iconset, '-o', path.join(buildDir, 'icon.icns')])
     fs.rmSync(iconset, { recursive: true, force: true })
