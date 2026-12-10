@@ -362,6 +362,6 @@ After #86 the owner asked that the web search chip be remembered like the rest o
 
 During a live panel the owner asked why both Gemini seats were flagged "Waiting for you" while they were plainly still working. It is a false alarm: while agy works, its footer reads "esc to cancel" on a line of its own, and `DIALOG_FOOTER` in `terminals.ts` takes "Esc to cancel" for a dialog's footer unless a comma and a number follow, which is the Gemini CLI's form, "(esc to cancel, 12s)". No trust or permission wording is on screen, so the label falls back to "Waiting for you". Nothing else is affected: Gemini takes its question as an argument, and the notice clears when the reply ends. No code change yet; the fix waits for the owner's word.
 
-## #89 Stop flagging a working Gemini as waiting for you (in progress, 2026-12-10)
+## #89 Stop flagging a working Gemini as waiting for you (done, 2026-12-10)
 
-After #88 the owner asked for the false alarm to be fixed: agy's footer while it works, "esc to cancel" followed by its mode and model at the right of the line, must no longer count as a dialog's footer.
+After #88 the owner asked for the false alarm to be fixed. `dialogOnScreen` in `terminals.ts` no longer counts agy's footer while it works, "esc to cancel" followed by a gap and its mode and model at the right of the line, unless trust or permission wording is on screen too: agy starts on the question while its trust prompt is still up, and that notice is kept. Checked offline against the screen text from the owner's panel and against the dialogs of the other CLIs; not yet seen in a live panel, and the owner's open copy keeps the old behaviour until it is rebuilt and relaunched.

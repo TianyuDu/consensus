@@ -61,8 +61,8 @@ const SCROLLBACK = 5000
  * a question)? A dialog has a selection footer such as "Enter to confirm",
  * "Enter select", "↵ confirm" or "Esc to cancel". Requiring the footer keeps an
  * answer that merely mentions "do you want to proceed" from counting. The whole
- * screen is checked: inline UIs (Kimi) draw dialogs near the top. Gemini's
- * status line while it works, "(esc to cancel, 12s)", is not a dialog.
+ * screen is checked: inline UIs (Kimi) draw dialogs near the top. The Gemini
+ * CLI's status line while it works, "(esc to cancel, 12s)", is not a dialog.
  */
 const DIALOG_FOOTER = /(?:Enter|↵)\s+(?:to\s+)?(?:confirm|select)|Esc\s+to\s+(?:cancel|exit)(?!,\s*\d)|Press enter to (?:continue|confirm)|\(y\/n\)|\[y\/N\]/i
 
@@ -71,10 +71,21 @@ const DIALOG_LABELS: Array<[RegExp, string]> = [
   [/Run this command\?|Approve once|Allow (?:command|this)|Do you want to (?:proceed|make this edit|run)|Would you like to run/i, 'Asks for your permission']
 ]
 
+/**
+ * agy's footer while it works: "esc to cancel" at the left of the line, then its
+ * mode and model at the right ("esc to cancel      auto · Gemini 4 Carbon · high").
+ * A dialog's footer puts its other keys right after, with no gap.
+ */
+const WORKING_FOOTER = /^[ \t]*esc to cancel[ \t]{2,}\S.*$/gim
+
 /** What the screen is waiting for you to answer, or null. */
 export function dialogOnScreen(screen: string): string | null {
   if (!DIALOG_FOOTER.test(screen)) return null
-  return DIALOG_LABELS.find(([re]) => re.test(screen))?.[1] ?? 'Waiting for you'
+  const label = DIALOG_LABELS.find(([re]) => re.test(screen))?.[1]
+  // Trust or permission wording is on screen: any footer counts, agy's working one
+  // included, since agy starts on the question while its trust prompt is still up.
+  if (label) return label
+  return DIALOG_FOOTER.test(screen.replace(WORKING_FOOTER, '')) ? 'Waiting for you' : null
 }
 
 export function terminalEnv(base: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
