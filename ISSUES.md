@@ -82,9 +82,9 @@ The chip under the question box read "Research" or "Knowledge". It now reads "We
 
 Requested by the owner; the scope is still to be defined. The composer already restores the last seats and administrator.
 
-## #19 Improve the app's look with Mythos (done, 2026-12-09)
+## #19 Improve the app's look (done, 2026-12-09)
 
-A visual design pass, done with the Claude Mythos model: black, white and grey chrome so the four agent colours are the only hues, a serif face for the question and the administrator's report, a matrix ruled like a printed table and grouped by how many models raised each factor, fewer boxes and pills, and a two-column report on wide windows. Checked in the app in light and dark, at the smallest and at wide window sizes, with hand-made panels and one live terminal pane. The owner approved the look; the README screenshots predate it.
+A visual design pass: black, white and grey chrome so the four agent colours are the only hues, a serif face for the question and the administrator's report, a matrix ruled like a printed table and grouped by how many models raised each factor, fewer boxes and pills, and a two-column report on wide windows. Checked in the app in light and dark, at the smallest and at wide window sizes, with hand-made panels and one live terminal pane. The owner approved the look; the README screenshots predate it.
 
 ## #20 Log every request in ISSUES.md (done, 2026-12-08)
 
@@ -126,9 +126,9 @@ The owner wants a copy running on this Mac that picks up new code without a manu
 
 The BETA tag on Gemini disappeared once it was given a seat, because only unseated chips drew it. Seat chips now show it too, and their tooltip carries the agent's caveat.
 
-## #30 Show Claude Code's weekly Fable limit (in progress, 2026-12-09)
+## #30 Show Claude Code's weekly limit for one model (in progress, 2026-12-09)
 
-The owner wants the sidebar to show Claude Code's weekly Fable limit next to the overall week. Claude Code 2.1 passes only the 5-hour and 7-day limits to its status line, with no per-model limit, and the app may not read login tokens to ask for it. The reader now shows any extra window Claude Code passes (for example `seven_day_fable` as "Week (Fable)"); getting the number today needs another source, such as reading `/usage` from a Claude terminal, which is the owner's call. Tried on 2026-12-09: `/usage` lists "Current session" and "Current week (all models)" only; no Fable line. Its per-model breakdown was unavailable at the time (rate limited), so one more look is needed before building a reader.
+The owner wants the sidebar to show Claude Code's weekly limit for a single model next to the overall week. Claude Code 2.1 passes only the 5-hour and 7-day limits to its status line, with no per-model limit, and the app may not read login tokens to ask for it. The reader now shows any extra window Claude Code passes (for example `seven_day_opus` as "Week (Opus)"); getting the number today needs another source, such as reading `/usage` from a Claude terminal, which is the owner's call. Tried on 2026-12-09: `/usage` lists "Current session" and "Current week (all models)" only; no line for a single model. Its per-model breakdown was unavailable at the time (rate limited), so one more look is needed before building a reader.
 
 ## #31 Choose the folder the agents run in (done, 2026-12-09)
 
@@ -269,3 +269,19 @@ The owner asked for a simple public website for the app. It is one static page, 
 ## #65 What to change before the repository goes public (done, 2026-12-10)
 
 The owner asked whether anything needs changing before they make the repository public. Checked: the 66 tracked files, every version of every file in all 39 commits, the commit metadata, every picture ever committed, the release and its notes, and the GitHub settings. No secret, email address, local path or account appears in any file or picture. What the owner has to decide is in the commits themselves, which editing can't change: each carries the owner's university email address, and their trailers name the Claude models that co-wrote them. A few texts also need fixing (a remark about the owner's Codex policy, a sidebar feature the README describes but the code never drew), the released download could not be inspected because it was built on another Mac, and the README's own warning about the providers' terms and the name shared with an existing product are the owner's call. Nothing was changed.
+
+## #66 Clean the notes before going public (done, 2026-12-10)
+
+After the check in #65 the owner decided: the university email address on the commits and the trailers that name the co-writing model are fine as they are, and so are the plan-usage figures in the pictures and the notes being public. The notes themselves no longer say which Claude models the owner uses (#19, #30 and an idea in the handoff note), nor anything about the owner's Codex policy. Earlier versions of these files, with the old wording, remain in the git history.
+
+## #67 Draw the signed-in account in the sidebar (done, 2026-12-10)
+
+The check in #65 found that the sidebar never drew the account line that #32, the README and the changelog describe: the main process asked each CLI for it, but the part of the sidebar that shows it was never committed. The owner asked for it to be fixed. Each agent's signed-in account now shows under its name, as #32 said. A README picture must not show it; the handoff note says how to leave it out.
+
+## #68 A better name for the app (in progress, 2026-12-10)
+
+Consensus is also the name of an existing AI search engine for research, whose company filed a trademark for it, so the owner asked for a better name. Candidates were researched for products that already use them and put to the owner; nothing is renamed until they choose.
+
+## #69 Rebuild the download on this Mac (planned, 2026-12-10)
+
+The released `.dmg` was built on another Mac and could not be inspected, so the owner wants it rebuilt. It waits for #68: the name is in the app and in the file name, so the build comes after the name is settled.

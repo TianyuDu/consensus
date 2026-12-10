@@ -141,7 +141,9 @@ export function Sidebar({ runs, activeId, agents, quotas, onSelect, onDelete, on
       <div className="sidebar-footer">
         <div className="sidebar-label">Agents</div>
         <ul className="agent-list">
-          {agents.map((agent) => (
+          {agents.map((agent) => {
+            const quota = agent.installed ? quotas.find((q) => q.agent === agent.id) : undefined
+            return (
             <li key={agent.id} className={agent.installed ? '' : 'missing'}>
               <div className="agent-list-row" title={agent.path ?? `${agent.bin} not found`}>
                 <span className="agent-dot" style={{ background: AGENT_META[agent.id].color }} />
@@ -157,9 +159,16 @@ export function Sidebar({ runs, activeId, agents, quotas, onSelect, onDelete, on
                 )}
                 <span className="agent-list-version">{agent.installed ? agent.version ?? 'installed' : 'not installed'}</span>
               </div>
-              {agent.installed && <QuotaBars quota={quotas.find((q) => q.agent === agent.id)} now={now} />}
+              {/* Who the CLI is signed in as, as the CLI itself reports it. */}
+              {quota?.account && (
+                <div className="agent-account" title={`${agent.name} is signed in as ${quota.account}`}>
+                  {quota.account}
+                </div>
+              )}
+              {agent.installed && <QuotaBars quota={quota} now={now} />}
             </li>
-          ))}
+            )
+          })}
         </ul>
         <button className="settings-btn" onClick={onSettings}>
           <SettingsIcon size={14} /> Settings
