@@ -261,3 +261,7 @@ Looking at the relaunched app, the owner asked why the mark on the New panel pag
 ## #63 Whether the app has a public website (done, 2026-12-10)
 
 The owner asked whether there is a public-facing website. There is none: no site in the repository, no GitHub Pages site and no homepage link, and the repository itself is still private on GitHub, so its README is the only page and nobody else can see it. Nothing changed.
+
+## #64 A public website (in progress, 2026-12-10)
+
+The owner asked for a simple public website for the app. It is built as one static page in the repository; putting it online needs the repository made public or other hosting, which stays the owner's decision.
