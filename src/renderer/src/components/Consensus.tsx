@@ -118,8 +118,9 @@ export function Consensus({ report, panelists, reason }: Props) {
         )}
         {level && (
           <p className="consensus-foot">
-            The score is the administrator&apos;s judgement on a fixed scale. Administrators differ in how strict they are, so
-            compare scores from the same one. Agreement is not proof, because the models learned from overlapping data.
+            The score is the administrator&apos;s judgement on a fixed scale. Two administrators can read the same answers
+            differently, so compare scores from the same one. Agreement is not proof, because the models learned from
+            overlapping data.
           </p>
         )}
       </div>

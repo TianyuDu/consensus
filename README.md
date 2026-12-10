@@ -178,7 +178,7 @@ Distributing Posterior to others as a product raises further questions (for exam
 - Panels use your subscriptions' usage limits. Research mode and high effort use more.
 - Every model, the administrator included, can make mistakes. Hover a matrix cell, or turn on *Show notes*, to see what each model actually said.
 - The pooled range treats the models as independent experts, but they learned from overlapping data. Read the spread as how far the panel disagrees, not as the probability of each value.
-- The consensus score is the administrator's judgement, and administrators differ in how strict they are: on one panel of six answers, Claude Code (`sonnet`) rated 74 and Codex 91. Compare scores only between reports from the same administrator. The score measures agreement, not accuracy, and models that learned from overlapping data can agree on a mistake.
+- The consensus score is the administrator's judgement, and two administrators can read the same answers differently. On one panel of six answers, Codex found 19 factors, 7 of them raised by every model, and rated 90; Claude Code (`sonnet`) found 14 factors, 3 raised by every model, and rated 74. On three test panels the two were between 4 and 17 points apart. Compare scores only between reports from the same administrator, and check a score against the counts beside it. The score measures agreement, not accuracy, and models that learned from overlapping data can agree on a mistake.
 
 ## Status and feedback
 

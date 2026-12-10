@@ -2,6 +2,10 @@
 
 Changes since `v0.1.0-alpha.2` (2026-12-10).
 
+## Fixed
+
+- **One model that disagrees no longer reads as no consensus.** With Codex as administrator, a panel in which one model departed from the rest on the main answer could score under 20, as if the panel had split down the middle. The administrator is now told that only an answer with no majority behind it counts as a split. In a test with one dissenter among four, Codex's score went from 18 to 55 (partial consensus), and a real split still scores under 20. Tried in the background with Claude Code and Codex as administrator. (#84)
+
 ## Changed
 
 - **New example questions.** The first example under the question box is now about opening a bubble tea shop: it asks for a ranking and for numbers, so its report shows both the matrix and the estimates. The question about fine-tuning on GPUs gave way to one about learning languages, and the PhD question is gone. (#80)

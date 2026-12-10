@@ -81,7 +81,7 @@ Return one JSON object with these fields:
   - "reason": one sentence of at most 30 words on what the score rests on: the main thing the panelists agree on and the main thing they differ on, the weightier of the two first. Refer to panelists as "Panelist A" and so on.
   - "score": a whole number from 0 to 100 on this scale, where "they" are the panelists:
 ${scale}
-  - Weigh the bottom line most: the answer a reader would take away from each panelist. Panelists who contradict each other on it, or split evenly, score below 20, whatever side points they share. Then weigh the main points and their order, then any numbers. Ranges that overlap agree; numbers far apart do not.
+  - Weigh the bottom line most: the answer a reader would take away from each panelist. When no answer has a majority behind it (an even split, or every panelist with a different answer), the score is below 20, whatever side points they share. One panelist who departs from the rest does not make a split. Then weigh the main points and their order, then any numbers. Ranges that overlap agree; numbers far apart do not.
   - Find the band whose description fits the answers before you choose the number. When two bands each fit in part, take the lower one.
   - Differences in wording, length and format do not count. A point only one panelist raised counts only as far as it changes the answer.
   - Rate the panelists' answers as they stand: not your own view of the question, and not whether the answers are right.

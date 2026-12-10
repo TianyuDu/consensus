@@ -47,7 +47,7 @@ export const CONSENSUS_LEVELS: ConsensusLevel[] = [
     min: 0,
     max: 19,
     label: 'No consensus',
-    meaning: 'they contradict each other on the main answer, or split evenly on it'
+    meaning: 'no answer has a majority behind it; they split evenly on the main answer, or each gives a different one'
   }
 ]
 

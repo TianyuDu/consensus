@@ -341,3 +341,7 @@ The owner wants the pictures to show a wide range of models on one panel, naming
 ## #83 Keep the headline's colours when it is selected (done, 2026-12-10)
 
 On the website, selecting the headline's second line turned it black, because a selection paints the text in a solid colour over the gradient. Selected, the line now keeps its text see-through under a light highlight, so the four colours stay. Not yet seen in a browser.
+
+## #84 Calibrate the consensus score between administrators (done, 2026-12-10)
+
+The owner approved calibrating the consensus scale of #53, where Claude Code and Codex rated the same six answers 74 and 91. Reference panels in the administrator's prompt (made-up answers with a fixed score each) were tried and not kept: they did not bring the two closer on the test panels, because the gap comes from how each administrator merges the answers into factors, not from how it uses the scale. One fix came out of the test and was kept: Codex had rated a panel with one dissenter among four 18, as if it had split, and now rates it 55. Checked with 16 administrator runs in the background; the final wording was run on the one-dissenter panel and on a true split only.
