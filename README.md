@@ -16,7 +16,7 @@ A Mac app that asks a **panel of AI agents** the same question and has an **admi
 
 </div>
 
-![Three agents answering one question side by side, with the administrator waiting below](docs/panel.png)
+![Five models from three agents answering one question side by side](docs/panel.png)
 
 A single model gives you one opinion, with its own blind spots and its own sense of what matters most. Posterior asks several at once: your question goes to every agent on the panel (Claude Code, Codex, Gemini, Kimi), each answers on its own, and an administrator agent then compares the answers without knowing which model wrote which. Its report tells you:
 
@@ -38,7 +38,7 @@ The agents are the official command-line tools running on your Mac with your own
 
 **Estimates.** For a question that asks for numbers, each bar is one model's 80% range, with a dot at its most likely value. The shaded band marks the values inside every model's range, and the Pooled row mixes the ranges.
 
-![Each model's range for startup cost and monthly figures, with the pooled range](docs/estimates.png)
+![Each of five models' ranges for startup cost and franchise fees, with the pooled range](docs/estimates.png)
 
 ## What to ask
 

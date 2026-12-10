@@ -334,9 +334,9 @@ The owner found the GPU training-time example too narrow and the matrix example 
 
 The owner asked that the website's card "It uses your plans" say there is no extra cost. It is now headed "No extra cost": the app is free and runs on the subscriptions you already pay for, with no API keys and no fee per question, and a panel still counts against those plans' usage limits.
 
-## #82 Show many models in the pictures (planned, 2026-12-10)
+## #82 Show many models in the pictures (done, 2026-12-10)
 
-The owner wants the pictures to show a wide range of models on one panel, naming Fable, Opus, GPT-6.2-astra, Carbon, Neon and Kimi 3.1 pro, so that visitors see how much the app supports.
+The owner wants the pictures to show a wide range of models on one panel, naming Fable, Opus, GPT-6.2-astra, Carbon, Neon and Kimi 3.1 pro. Kimi's plan is for interactive use and its terminal asks to trust its folder, so the owner chose five seats without it. The three pictures were retaken from one live background panel with Claude Code (`fable`, `opus`), Codex (`gpt-6.2-astra`) and Gemini (`gemini-4-carbon`, `gemini-4-neon`): the first full panel run with Gemini in the app, and all five answered. In the window picture the five panes wrap onto two rows and the second is cut off, and long model names are shortened in places.
 
 ## #83 Keep the headline's colours when it is selected (done, 2026-12-10)
 
