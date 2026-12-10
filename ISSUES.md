@@ -357,3 +357,7 @@ Looking at the launched app, the owner asked whether the set-up in the question 
 ## #87 Remember the web search choice (done, 2026-12-10)
 
 After #86 the owner asked that the web search chip be remembered like the rest of the set-up. The chip now writes to the settings, as the Terminals chip does, so the choice comes back with the next panel and the next launch, and the checkbox in Settings shows the same value. Checked in a hidden copy with a fresh profile: the choice held through a reload, a new panel and a relaunch, both on and off. At the owner's word their open copy was then rebuilt and relaunched: its last panel had finished, so only that panel's idle terminals were closed.
+
+## #88 Why does Gemini show as waiting for you? (done, 2026-12-10)
+
+During a live panel the owner asked why both Gemini seats were flagged "Waiting for you" while they were plainly still working. It is a false alarm: while agy works, its footer reads "esc to cancel" on a line of its own, and `DIALOG_FOOTER` in `terminals.ts` takes "Esc to cancel" for a dialog's footer unless a comma and a number follow, which is the Gemini CLI's form, "(esc to cancel, 12s)". No trust or permission wording is on screen, so the label falls back to "Waiting for you". Nothing else is affected: Gemini takes its question as an argument, and the notice clears when the reply ends. No code change yet; the fix waits for the owner's word.
