@@ -301,3 +301,7 @@ The owner said to remove the release made under the old name, "Consensus 0.1.0-a
 ## #73 Rename the repository on GitHub (done, 2026-12-10)
 
 The owner said to rename the repository from `consensus` to `posterior`, the last place that showed the old name. It is now `TianyuDu/posterior`: the release and both tags came along, and GitHub redirects the old address. The links in the README, on the website, in the release notes and in the handoff note use the new address, and the owner's checkout fetches and pushes through it. The checkout's folder keeps the old name.
+
+## #74 Relaunch the app under its new name (done, 2026-12-10)
+
+The owner asked for their open copy to be relaunched after the rename. No agent was mid-run, so the old copy was quit and the current build started on screen; its window shows the name Posterior. The owner also asked whether the project is public and where the website is: the repository is still private, and the website is the page in `docs/`, which is not online until GitHub Pages is turned on.
