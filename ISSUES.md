@@ -280,7 +280,7 @@ The check in #65 found that the sidebar never drew the account line that #32, th
 
 ## #68 A better name for the app (in progress, 2026-12-10)
 
-Consensus is also the name of an existing AI search engine for research, whose company filed a trademark for it, so the owner asked for a better name. Candidates were researched for products that already use them and put to the owner; nothing is renamed until they choose.
+Consensus is also the name of an existing AI search engine for research, whose company filed a trademark for it, so the owner asked for a better name. Candidates were researched for products that already use them and put to the owner; nothing is renamed until they choose. A first round offered Triangulate, Wideband, Plenum and Conclave. The owner then asked for names drawn from the economics literature: Condorcet, Focal Point, Borda, Common Prior, Tâtonnement and Representative Agent.
 
 ## #69 Rebuild the download on this Mac (planned, 2026-12-10)
 
