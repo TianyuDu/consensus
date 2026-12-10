@@ -356,4 +356,4 @@ Looking at the launched app, the owner asked whether the set-up in the question 
 
 ## #87 Remember the web search choice (done, 2026-12-10)
 
-After #86 the owner asked that the web search chip be remembered like the rest of the set-up. The chip now writes to the settings, as the Terminals chip does, so the choice comes back with the next panel and the next launch, and the checkbox in Settings shows the same value. Checked in a hidden copy with a fresh profile: the choice held through a reload, a new panel and a relaunch, both on and off. The owner's open copy shows it after its next rebuild and relaunch.
+After #86 the owner asked that the web search chip be remembered like the rest of the set-up. The chip now writes to the settings, as the Terminals chip does, so the choice comes back with the next panel and the next launch, and the checkbox in Settings shows the same value. Checked in a hidden copy with a fresh profile: the choice held through a reload, a new panel and a relaunch, both on and off. At the owner's word their open copy was then rebuilt and relaunched: its last panel had finished, so only that panel's idle terminals were closed.
