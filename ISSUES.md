@@ -244,4 +244,8 @@ After #57 the owner asked that the window stay see-through while another app is 
 
 ## #59 Retake the README pictures in the glass look (done, 2026-12-09)
 
-After #57 the README still showed the look before it. The owner asked for its three pictures (the whole window, the matrix, the estimates) to be retaken in the glass look, from live panels. They come from two Background panels (Claude Code `opus` and `sonnet`, and Codex) run in a hidden test copy, flattened onto white and converted to sRGB as the handoff note says. On white the glass shows its shapes, rims and shadows but nothing shows through it; a version of the first picture over a stand-in desktop was shown to the owner as an alternative and is not in the repository.
+After #57 the README still showed the look before it. The owner asked for its three pictures (the whole window, the matrix, the estimates) to be retaken in the glass look, from live panels. They come from two Background panels (Claude Code `opus` and `sonnet`, and Codex) run in a hidden test copy, flattened onto white and converted to sRGB as the handoff note says. On white the glass shows its shapes, rims and shadows but nothing shows through it. The owner was also shown the first picture over a made-up desktop, which shows the glass better but guesses at the system's blur, and chose to keep the white one.
+
+## #60 Launch the latest version for the owner to review (in progress, 2026-12-09)
+
+The owner asked to have the latest version launched so they can review the glass look of #57 and #58 on screen, which no agent has seen: test copies run hidden.
