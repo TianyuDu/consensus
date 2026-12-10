@@ -65,7 +65,7 @@ Turn **web search** on when the answer depends on recent facts, and choose a **f
 
 ## Download
 
-An early alpha for Apple Silicon Macs is on the [Releases](https://github.com/TianyuDu/consensus/releases) page: `v0.1.0-alpha.2`, from 2026-12-10. Open the `.dmg` and drag Posterior to Applications.
+An early alpha for Apple Silicon Macs is on the [Releases](https://github.com/TianyuDu/posterior/releases) page: `v0.1.0-alpha.2`, from 2026-12-10. Open the `.dmg` and drag Posterior to Applications.
 
 The app isn't notarised by Apple yet, so macOS blocks it the first time. Try to open it once, then go to **System Settings → Privacy & Security** and click **Open Anyway**. If macOS instead says the app is damaged, run `xattr -dr com.apple.quarantine /Applications/Posterior.app` in Terminal.
 
@@ -185,7 +185,7 @@ Posterior is an early alpha.
 - [`changelog/0.1.0-alpha.2.md`](changelog/0.1.0-alpha.2.md): what the current download changed since the first alpha.
 - [`changelog/unreleased.md`](changelog/unreleased.md): what has changed on `main` since the current download.
 - [`ISSUES.md`](ISSUES.md): every request so far with its status, including what is planned.
-- Found a bug, or missing something? [Open an issue](https://github.com/TianyuDu/consensus/issues).
+- Found a bug, or missing something? [Open an issue](https://github.com/TianyuDu/posterior/issues).
 
 ## Project layout
 

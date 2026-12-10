@@ -297,3 +297,7 @@ The owner said to publish the download rebuilt in #69 as the pre-release `v0.1.0
 ## #72 Remove the first release from GitHub (done, 2026-12-10)
 
 The owner said to remove the release made under the old name, "Consensus 0.1.0-alpha.1", whose file was built on another Mac and could not be inspected. It was first turned into a draft, which took it off the Releases page and could still be reversed, because deleting it cannot be undone and no copy of its file was on the owner's Mac. The owner then confirmed, and the release and its file were deleted. The tag `v0.1.0-alpha.1` stays, and the only release is now `v0.1.0-alpha.2`.
+
+## #73 Rename the repository on GitHub (done, 2026-12-10)
+
+The owner said to rename the repository from `consensus` to `posterior`, the last place that showed the old name. It is now `TianyuDu/posterior`: the release and both tags came along, and GitHub redirects the old address. The links in the README, on the website, in the release notes and in the handoff note use the new address, and the owner's checkout fetches and pushes through it. The checkout's folder keeps the old name.
