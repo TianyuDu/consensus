@@ -12,7 +12,7 @@ A Mac app that asks a **panel of AI agents** the same question and has an **admi
 [![Platform: macOS](https://img.shields.io/badge/platform-macOS-lightgrey)](#requirements)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-[Download](#download) · [What to ask](#what-to-ask) · [Setting up a panel](#setting-up-a-panel) · [How a panel runs](#how-a-panel-runs) · [Safety](#safety) · [Terms of use](#terms-of-use)
+[Website](https://tianyudu.github.io/posterior/) · [Download](#download) · [What to ask](#what-to-ask) · [Setting up a panel](#setting-up-a-panel) · [How a panel runs](#how-a-panel-runs) · [Safety](#safety) · [Terms of use](#terms-of-use)
 
 </div>
 
