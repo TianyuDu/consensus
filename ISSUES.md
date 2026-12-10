@@ -293,3 +293,7 @@ The owner chose the name Posterior (#68). The app's name changed everywhere it i
 ## #71 Publish 0.1.0-alpha.2 (done, 2026-12-10)
 
 The owner said to publish the download rebuilt in #69 as the pre-release `v0.1.0-alpha.2`. The README's Download section now describes it, and the changelog's unreleased list became `changelog/0.1.0-alpha.2.md`. Published as "Posterior 0.1.0-alpha.2" with its tag on commit `ed00d1a`; the size and the SHA-256 that GitHub reports for the file match the tested one. The first release, made under the old name on another Mac, is still on GitHub: removing it is the owner's decision.
+
+## #72 Remove the first release from GitHub (in progress, 2026-12-10)
+
+The owner said to remove the release made under the old name, "Consensus 0.1.0-alpha.1", whose file was built on another Mac and could not be inspected. It is off the Releases page: it was turned into a draft, which only the owner can see and which can be published again. Deleting it for good, with its file, waits for the owner's word, because that cannot be undone and no copy of the file is on the owner's Mac. The tag `v0.1.0-alpha.1` stays.
