@@ -329,3 +329,7 @@ The owner asked for the two fields on the repository's page to be updated. The d
 ## #80 A better example for the pictures (planned, 2026-12-10)
 
 The owner finds the GPU training-time example too narrow and the matrix example not applicable enough, and suggested a bubble tea shop, without being sure. Proposed: one everyday question that asks for both a ranking and numbers, so that the panel, the matrix and the estimates pictures all come from the same panel. Retaking the pictures needs a live panel, so it waits for the owner to settle the question.
+
+## #81 Say on the website that there is no extra cost (done, 2026-12-10)
+
+The owner asked that the website's card "It uses your plans" say there is no extra cost. It is now headed "No extra cost": the app is free and runs on the subscriptions you already pay for, with no API keys and no fee per question, and a panel still counts against those plans' usage limits.
