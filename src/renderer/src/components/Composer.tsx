@@ -5,12 +5,13 @@ import { AGENT_META, api, errorMessage } from '../lib'
 import { Logo } from './Logo'
 import { SeatMenu, modelLabel } from './SeatMenu'
 
-// Two that ask for a ranking (the matrix) and two that ask for numbers (the estimates).
+// The first asks for a ranking and for numbers, so its report has both the matrix and the estimates.
+// Then one that asks for a ranking only, and two that ask for numbers only.
 const SUGGESTIONS = [
-  'What are the most important factors when choosing a PhD program?',
+  'What matters most when opening a bubble tea shop near a US university campus, and what startup cost, monthly revenue and months to break even should I expect?',
   'Rank Python, Rust, Go and TypeScript as a first language for a new backend team.',
   'On a scale of 1 to 10, how risky is it to deploy to production on a Friday afternoon?',
-  'How many hours does it take to LoRA fine-tune a 1B-parameter model on an RTX 4090, an A100 and an M4 Max?'
+  'How many hours of study does it take an English speaker to hold a basic conversation in Spanish, Mandarin and Japanese?'
 ]
 
 /** The panel you set up last time (seats and administrator), remembered on this Mac. */
@@ -147,7 +148,7 @@ export function Composer({ agents, settings, draft, onStart, onSettingsChange }:
             value={question}
             onChange={(e) => setQuestion(e.target.value)}
             onKeyDown={onKeyDown}
-            placeholder="Ask anything… e.g. What are the most important factors when choosing a PhD program?"
+            placeholder="Ask anything… e.g. What matters most when opening a bubble tea shop?"
             spellCheck
           />
 

@@ -38,7 +38,7 @@ The agents are the official command-line tools running on your Mac with your own
 
 **Estimates.** For a question that asks for numbers, each bar is one model's 80% range, with a dot at its most likely value. The shaded band marks the values inside every model's range, and the Pooled row mixes the ranges.
 
-![Each model's range for three quantities, with the pooled range](docs/estimates.png)
+![Each model's range for startup cost and monthly figures, with the pooled range](docs/estimates.png)
 
 ## What to ask
 
@@ -46,10 +46,10 @@ Posterior suits questions where a second and a third opinion are worth having. T
 
 | Example | Asks for | Shown as |
 |---|---|---|
-| What are the most important factors when choosing a PhD program? | a ranking | the matrix |
+| What matters most when opening a bubble tea shop near a US university campus, and what startup cost, monthly revenue and months to break even should I expect? | a ranking and numbers | the matrix and estimates |
 | Rank Python, Rust, Go and TypeScript as a first language for a new backend team. | a ranking | the matrix |
 | On a scale of 1 to 10, how risky is it to deploy to production on a Friday afternoon? | a number | estimates |
-| How many hours does it take to LoRA fine-tune a 1B-parameter model on an RTX 4090, an A100 and an M4 Max? | numbers | estimates |
+| How many hours of study does it take an English speaker to hold a basic conversation in Spanish, Mandarin and Japanese? | numbers | estimates |
 
 Turn **web search** on when the answer depends on recent facts, and choose a **folder** to ask about a project of your own (see [Setting up a panel](#setting-up-a-panel)).
 
