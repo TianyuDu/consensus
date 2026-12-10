@@ -249,3 +249,7 @@ After #57 the README still showed the look before it. The owner asked for its th
 ## #60 Launch the latest version for the owner to review (done, 2026-12-09)
 
 The owner asked to have the latest version launched so they can review the glass look of #57 and #58 on screen, which no agent has seen: test copies run hidden. Their dev server was not running, so the current `main` was built and opened in a normal window, on their own data rather than a test profile, and left for them to use; the agent only checked that the window came up and does not drive it. It is a plain build with no hot reload. The owner reviewed it and said the glass looks right.
+
+## #61 A new app icon (in progress, 2026-12-09)
+
+With the glass look in place the owner feels the app needs a new icon. Candidates in the same style are drawn first for the owner to choose from; nothing replaces the current icon until they have picked one.
