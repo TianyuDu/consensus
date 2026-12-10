@@ -321,3 +321,7 @@ The owner found the README's opening too specific and asked for a nicer headline
 ## #78 Put the website online (done, 2026-12-10)
 
 The owner said to turn on GitHub Pages. It serves the `docs/` folder of `main` at https://tianyudu.github.io/posterior/, over HTTPS. Checked without a login: the page and its four pictures answer, and the page carries the new headline. The README links to it.
+
+## #79 Update the description and website on GitHub (done, 2026-12-10)
+
+The owner asked for the two fields on the repository's page to be updated. The description now opens with the new headline, "Ask every model. See what holds up.", followed by one sentence on what the app does, and the website field points at https://tianyudu.github.io/posterior/.
