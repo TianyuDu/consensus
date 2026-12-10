@@ -313,3 +313,7 @@ The owner said to make the repository public. Before the switch the tracked file
 ## #76 An icon that reflects the name Posterior (done, 2026-12-10)
 
 The owner asked whether the icon should reflect the new name: the mark of four lenses meeting at a check was drawn for the name Consensus. Three candidates were shown beside it and the owner chose A: the four answers as wide curves of coloured glass, with one narrow white curve rising where they overlap. It is the app icon, the mark in the window, the website's icon and the mark in the README's first picture. The published download, 0.1.0-alpha.2, still carries the old icon.
+
+## #77 A more general opening and a nicer website headline (done, 2026-12-10)
+
+The owner found the README's opening too specific and asked for a nicer headline on the website. The opening no longer leans on one example or on details of the matrix: it says what a panel is, lists what the report tells you in five short points, and explains the name. The headline, on the website and in the README, is now "Ask every model. See what holds up.", with the second line set in the four agent colours on the website. Looked at in an off-screen render, light and dark; not yet seen in a browser.

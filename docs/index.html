@@ -96,10 +96,19 @@
       }
       .headline {
         max-width: 16em;
-        margin: 20px 0 0;
-        font: 400 52px/1.08 var(--display);
-        letter-spacing: -0.02em;
+        margin: 28px 0 0;
+        font: 400 clamp(40px, 7.2vw, 68px) / 1.04 var(--display);
+        letter-spacing: -0.025em;
         text-wrap: balance;
+      }
+      /* The second line answers the first: the four agents' colours, run together. */
+      .headline em {
+        background: linear-gradient(90deg, #d97757, #8b5cf6 38%, #4c8df6 66%, #10a37f);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        font-style: italic;
+        padding-right: 0.08em;
       }
       .lead {
         max-width: 36em;
@@ -250,10 +259,10 @@
       <header>
         <img src="icon.png" alt="The Posterior app icon" />
         <h1>Posterior</h1>
-        <p class="headline">Any single model has blind spots. Ask the panel.</p>
+        <p class="headline">Ask every model.<br /><em>See what holds up.</em></p>
         <p class="lead">
-          A Mac app that asks a panel of AI agents the same question and has an administrator collect their answers:
-          what they agree on, where they differ, and what only one of them saw.
+          One model gives you one opinion. Posterior puts your question to a panel of AI agents and shows you what
+          to believe after hearing them all: where they agree, where they differ, and what only one of them saw.
         </p>
         <div class="actions">
           <a class="button primary" href="https://github.com/TianyuDu/posterior/releases">Download for Mac</a>

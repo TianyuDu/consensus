@@ -4,7 +4,7 @@
 
 # Posterior
 
-### Any single model has blind spots. Ask the panel.
+### Ask every model. See what holds up.
 
 A Mac app that asks a **panel of AI agents** the same question and has an **administrator** collect their answers.
 
@@ -18,13 +18,15 @@ A Mac app that asks a **panel of AI agents** the same question and has an **admi
 
 ![Three agents answering one question side by side, with the administrator waiting below](docs/panel.png)
 
-Any single model has blind spots: ask it for the key factors in choosing a PhD program and it may give you 7 of the 10 that matter, in its own order. Posterior sends one question to Claude Code, Codex, Gemini and Kimi side by side (each in its own live terminal, Orca-style), then hands every answer, anonymised as *Panelist A, B, C…*, to an administrator agent. The administrator returns:
+A single model gives you one opinion, with its own blind spots and its own sense of what matters most. Posterior asks several at once: your question goes to every agent on the panel (Claude Code, Codex, Gemini, Kimi), each answers on its own, and an administrator agent then compares the answers without knowing which model wrote which. Its report tells you:
 
-- a **consensus score** from 0 to 100, with the level it falls in (from *no consensus* to *strong consensus*) and a sentence on what the models agree on and where they differ;
-- a **summary** that leads with what the models agree on, then what only some raised, then where they disagree;
-- a **factor × model matrix**: one row per factor, one column per model, each cell showing the rank that model gave it, or a faint **—** when the model did not mention it. Rows are grouped by how many models raised the factor: all, some or one;
-- for a question that asks for numbers (speeds, times, costs), **estimates as a spread** rather than one number: each model's range and most likely value, the values inside every model's range, and the panel's pooled range;
-- **disagreements**, points **only one model raised**, and points **every model missed** (kept separate, so the matrix stays faithful to the panel).
+- **how far the models agree**: a consensus score from 0 to 100, with a sentence on what they agree on and where they differ;
+- **what they said**: a summary that leads with the common ground, then what only some raised, then the disagreements;
+- **who said what**: a factor × model matrix, showing how each model ranked each point, or that it left it out;
+- **how sure the numbers are**: for a question that asks for quantities, each model's range and most likely value, and the panel's pooled range;
+- **what stands out**: points only one model raised, and points every model missed.
+
+The name comes from statistics: a posterior is what you believe after seeing the evidence. Here the evidence is every model's answer.
 
 The agents are the official command-line tools running on your Mac with your own logins. There are no API keys and no server.
 
