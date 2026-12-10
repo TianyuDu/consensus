@@ -345,3 +345,7 @@ On the website, selecting the headline's second line turned it black, because a 
 ## #84 Calibrate the consensus score between administrators (done, 2026-12-10)
 
 The owner approved calibrating the consensus scale of #53, where Claude Code and Codex rated the same six answers 74 and 91. Reference panels in the administrator's prompt (made-up answers with a fixed score each) were tried and not kept: they did not bring the two closer on the test panels, because the gap comes from how each administrator merges the answers into factors, not from how it uses the scale. One fix came out of the test and was kept: Codex had rated a panel with one dissenter among four 18, as if it had split, and now rates it 55. Checked with 16 administrator runs in the background; the final wording was run on the one-dissenter panel and on a true split only.
+
+## #85 Launch the latest version from the local source (done, 2026-12-10)
+
+The owner asked to have the latest version launched from the local source code. No copy of the app was running, so the current `main` (21 commits after 0.1.0-alpha.2) was built in the checkout and opened in a normal window, on their own data, and left for them to use; the agent only checked that the app came up. It is a plain build with no hot reload.
