@@ -257,3 +257,7 @@ With the glass look in place the owner felt the app needed a new icon. Three can
 ## #62 The check on the small mark (done, 2026-12-10)
 
 Looking at the relaunched app, the owner asked why the mark on the New panel page has the check in its middle and the one in the sidebar does not. The small one leaves it out on purpose, as the icon does at 16 and 32 px, because the check is too fine to read there; side by side the two look inconsistent. The owner chose to have it on both, so the small mark now carries the check too, drawn larger and heavier so it can be read; the icon's 16 and 32 px sizes stay without it.
+
+## #63 Whether the app has a public website (done, 2026-12-10)
+
+The owner asked whether there is a public-facing website. There is none: no site in the repository, no GitHub Pages site and no homepage link, and the repository itself is still private on GitHub, so its README is the only page and nobody else can see it. Nothing changed.
