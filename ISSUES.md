@@ -349,3 +349,7 @@ The owner approved calibrating the consensus scale of #53, where Claude Code and
 ## #85 Launch the latest version from the local source (done, 2026-12-10)
 
 The owner asked to have the latest version launched from the local source code. No copy of the app was running, so the current `main` (21 commits after 0.1.0-alpha.2) was built in the checkout and opened in a normal window, on their own data, and left for them to use; the agent only checked that the app came up. It is a plain build with no hot reload.
+
+## #86 Is the panel set-up saved each time? (done, 2026-12-10)
+
+Looking at the launched app, the owner asked whether the set-up in the question box is saved. It is: the seats (agent, model and effort), the administrator and the folder are saved on every change and come back at the next launch, and the Terminals or Background choice is kept with the settings. The web search chip is the exception: it starts each new panel from the default in Settings. No code change.
