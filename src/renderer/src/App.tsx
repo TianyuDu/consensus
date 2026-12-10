@@ -5,6 +5,7 @@ import { Composer } from './components/Composer'
 import { RunView } from './components/RunView'
 import { SettingsSheet } from './components/SettingsSheet'
 import { Sidebar } from './components/Sidebar'
+import { lens } from './glass'
 import { api, errorMessage } from './lib'
 
 /** Whether the sidebar is hidden, remembered on this Mac. */
@@ -172,6 +173,7 @@ export default function App() {
           {sidebarHidden && (
             <button
               className="icon-btn no-drag"
+              ref={lens}
               title="Show the sidebar (⌘B)"
               aria-label="Show the sidebar"
               onClick={() => setSidebarHidden(false)}
@@ -179,8 +181,10 @@ export default function App() {
               <PanelLeft size={16} />
             </button>
           )}
-          <div className="toolbar-title">{view.kind === 'run' ? (run?.question ?? '') : ''}</div>
-          <div className="toolbar-actions no-drag">
+          <div className="toolbar-title" ref={lens}>
+            {view.kind === 'run' ? (run?.question ?? '') : ''}
+          </div>
+          <div className="toolbar-actions no-drag" ref={lens}>
             {run && (
               <>
                 <button className="btn ghost small" onClick={() => newPanel(run.question)} title="Start a new panel with this question">

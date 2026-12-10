@@ -67,7 +67,7 @@ Turn **web search** on when the answer depends on recent facts, and choose a **f
 
 An early alpha for Apple Silicon Macs is on the [Releases](https://github.com/TianyuDu/consensus/releases) page. Open the `.dmg` and drag Consensus to Applications.
 
-The download is `v0.1.0-alpha.1`, from 2026-12-07. This page describes `main`, which has moved on since: estimates, the consensus score, the folder chip, Gemini through `agy`, the new look and a fix for Codex panes that never finished are not in the download yet. [`changelog/unreleased.md`](changelog/unreleased.md) lists everything that has changed. To use it now, build the app from source (below).
+The download is `v0.1.0-alpha.1`, from 2026-12-07. This page describes `main`, which has moved on since: estimates, the consensus score, the folder chip, Gemini through `agy`, the liquid glass look and a fix for Codex panes that never finished are not in the download yet. [`changelog/unreleased.md`](changelog/unreleased.md) lists everything that has changed. To use it now, build the app from source (below).
 
 The app isn't notarised by Apple yet, so macOS blocks it the first time. Try to open it once, then go to **System Settings → Privacy & Security** and click **Open Anyway**. If macOS instead says the app is damaged, run `xattr -dr com.apple.quarantine /Applications/Consensus.app` in Terminal.
 

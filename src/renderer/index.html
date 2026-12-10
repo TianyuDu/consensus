@@ -10,6 +10,13 @@
     <title>Consensus</title>
   </head>
   <body>
+    <!-- Filters the glass in styles.css refers to. glass.ts adds a lens for each pane that has one. -->
+    <svg id="glass-defs" width="0" height="0" aria-hidden="true" style="position: absolute">
+      <filter id="glass-back" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+        <feFlood result="back" />
+        <feComposite in="SourceGraphic" in2="back" operator="over" />
+      </filter>
+    </svg>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

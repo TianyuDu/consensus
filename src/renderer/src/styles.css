@@ -1,7 +1,14 @@
 /* Consensus.
    Layout idea: quiet tooling around one report. Three voices: the interface (system sans),
    the question and the administrator's report (serif), the machines (mono). Ink is the only
-   accent, so the four agent colours are the only hues on screen. Light and dark. */
+   accent, so the four agent colours are the only hues on screen. Light and dark.
+
+   The material is glass. The window is a sheet of frosted glass over the desktop, which the
+   system blurs behind it. What you read lies on it as paper (the report) or as frosted sheets
+   (the agents' panes). What you operate is a pane of glass on top: the sidebar, the toolbar,
+   the question box, buttons, menus. Glass is lit from above: a bright rim along its top edge,
+   a hairline around it, a soft shadow under it. Shapes are round and nest: a capsule or a
+   circle for a control, a wide radius for a pane, a smaller one for what sits inside it. */
 
 :root {
   color-scheme: light dark;
@@ -11,6 +18,8 @@
   --display: Charter, 'Iowan Old Style', 'Songti SC', Georgia, 'Times New Roman', serif;
   --mono: ui-monospace, 'SF Mono', Menlo, monospace;
 
+  /* Paper and what is printed on it. These stay opaque: the matrix's fixed column and the
+     halo around a chart's dots cover what is under them. */
   --bg: #f5f5f7;
   --surface: #ffffff;
   --surface-2: #f3f3f5;
@@ -19,7 +28,7 @@
   --active: rgba(0, 0, 0, 0.075);
   --text: #1c1c1e;
   --text-2: #5c5c66;
-  --text-3: #83838d;
+  --text-3: #7d7d87;
   --border: rgba(0, 0, 0, 0.08);
   --border-strong: rgba(0, 0, 0, 0.15);
 
@@ -36,15 +45,56 @@
   --danger: #cf3a3a;
   --danger-soft: rgba(207, 58, 58, 0.07);
 
-  --radius-s: 6px;
-  --radius: 8px;
-  --radius-m: 12px;
-  --radius-l: 16px;
+  /* Glass, from the window up. */
+  --window: rgba(244, 244, 247, 0.74); /* the window's own frost, over the desktop's blur */
+  --clear: linear-gradient(180deg, rgba(255, 255, 255, 0.5), rgba(252, 252, 254, 0.3)); /* clear glass: the sidebar */
+  --sheet: rgba(255, 255, 255, 0.76); /* a frosted sheet with something to read on it */
+  --glass: linear-gradient(180deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.5)); /* a pane of glass on the window */
+  --glass-control: linear-gradient(180deg, #ffffff, rgba(255, 255, 255, 0.82)); /* a raised control: a button, a chosen chip */
+  --glass-float: rgba(250, 250, 252, 0.62); /* glass over content, which it blurs: a menu, a sheet */
+  --glass-thin: rgba(255, 255, 255, 0.46); /* thin glass over content: the toolbar's capsules */
+  --glass-lit: rgba(255, 255, 255, 0.62); /* the chosen row in a pane of glass */
+  --well: rgba(0, 0, 0, 0.06); /* a recess in the glass: the track of a switch */
+  --scrim: rgba(20, 20, 30, 0.2); /* over the window, behind a sheet */
+  /* What glass over content does to the page under it, as a backdrop filter: thin glass over
+     the toolbar, a menu, a sheet. Each ends with the backing below. */
+  --frost-thin: blur(4px) saturate(180%) url(#glass-back);
+  --frost: blur(16px) saturate(180%) url(#glass-back);
+  --frost-deep: blur(32px) saturate(180%) url(#glass-back);
 
-  --shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
-  --shadow-m: 0 1px 2px rgba(0, 0, 0, 0.04), 0 6px 24px rgba(0, 0, 0, 0.045);
-  --shadow-pop: 0 0 0 1px rgba(0, 0, 0, 0.03), 0 14px 40px rgba(0, 0, 0, 0.16);
-  --sidebar-tint: rgba(244, 244, 247, 0.5);
+  /* Light on glass: the rim inside its edge, and the hairline outside it. */
+  --rim: inset 0 1px 0 0 rgba(255, 255, 255, 0.95), inset 0 0 0 1px rgba(255, 255, 255, 0.4);
+  --edge: 0 0 0 0.5px rgba(0, 0, 0, 0.11);
+  /* The sheen that runs around a large pane (drawn by its ::after). */
+  --sheen: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 1) 0%,
+    rgba(255, 255, 255, 0.5) 22%,
+    rgba(255, 255, 255, 0.12) 48%,
+    rgba(255, 255, 255, 0.12) 62%,
+    rgba(255, 255, 255, 0.75) 100%
+  );
+
+  /* Shapes nest: each radius is the one outside it less the gap between them. */
+  --radius-s: 8px;
+  --radius: 10px;
+  --radius-m: 16px;
+  --radius-l: 24px;
+  --capsule: 999px;
+
+  /* How far a thing floats: a control on glass, a sheet on the window, glass over content. */
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 6px 16px -8px rgba(0, 0, 0, 0.08);
+  --shadow-m: 0 1px 3px rgba(0, 0, 0, 0.04), 0 16px 40px -16px rgba(0, 0, 0, 0.16);
+  --shadow-pop: 0 2px 8px rgba(0, 0, 0, 0.07), 0 24px 60px -12px rgba(0, 0, 0, 0.3);
+  --shadow-control: 0 1px 1.5px rgba(0, 0, 0, 0.07), 0 2px 5px -2px rgba(0, 0, 0, 0.08);
+
+  /* Ink, the one accent, as a filled control: glossy at the top. */
+  --ink: linear-gradient(180deg, #47474c, var(--accent) 72%);
+  --ink-light: inset 0 1px 0 0 rgba(255, 255, 255, 0.3), 0 0 0 0.5px rgba(0, 0, 0, 0.7), 0 1px 2px rgba(0, 0, 0, 0.2),
+    0 5px 12px -4px rgba(0, 0, 0, 0.4);
+
+  /* Glass gives a little when pressed, and comes back with a small bounce. */
+  --spring: cubic-bezier(0.3, 1.5, 0.5, 1);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -57,7 +107,7 @@
     --active: rgba(255, 255, 255, 0.1);
     --text: #f2f2f4;
     --text-2: #b4b4bd;
-    --text-3: #878791;
+    --text-3: #8b8b95;
     --border: rgba(255, 255, 255, 0.09);
     --border-strong: rgba(255, 255, 255, 0.17);
 
@@ -73,11 +123,70 @@
     --danger: #ff6b6b;
     --danger-soft: rgba(255, 107, 107, 0.1);
 
-    --shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
-    --shadow-m: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 28px rgba(0, 0, 0, 0.28);
-    --shadow-pop: 0 0 0 1px rgba(255, 255, 255, 0.06), 0 16px 44px rgba(0, 0, 0, 0.55);
-    --sidebar-tint: rgba(28, 28, 31, 0.55);
+    --window: rgba(22, 22, 25, 0.7);
+    --clear: linear-gradient(180deg, rgba(58, 58, 64, 0.42), rgba(30, 30, 34, 0.46));
+    --sheet: rgba(42, 42, 47, 0.7);
+    --glass: linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.055));
+    --glass-control: linear-gradient(180deg, rgba(255, 255, 255, 0.17), rgba(255, 255, 255, 0.11));
+    --glass-float: rgba(50, 50, 56, 0.6);
+    --glass-thin: rgba(72, 72, 80, 0.42);
+    --glass-lit: rgba(255, 255, 255, 0.11);
+    --well: rgba(0, 0, 0, 0.26);
+    --scrim: rgba(0, 0, 0, 0.4);
+
+    --rim: inset 0 1px 0 0 rgba(255, 255, 255, 0.22), inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+    --edge: 0 0 0 0.5px rgba(0, 0, 0, 0.6);
+    --sheen: linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.42) 0%,
+      rgba(255, 255, 255, 0.13) 22%,
+      rgba(255, 255, 255, 0.02) 48%,
+      rgba(255, 255, 255, 0.02) 62%,
+      rgba(255, 255, 255, 0.18) 100%
+    );
+
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 18px -8px rgba(0, 0, 0, 0.4);
+    --shadow-m: 0 1px 3px rgba(0, 0, 0, 0.3), 0 18px 44px -16px rgba(0, 0, 0, 0.6);
+    --shadow-pop: 0 2px 8px rgba(0, 0, 0, 0.35), 0 26px 64px -12px rgba(0, 0, 0, 0.75);
+    --shadow-control: 0 1px 2px rgba(0, 0, 0, 0.35);
+
+    --ink: linear-gradient(180deg, #ffffff, #dedee3);
+    --ink-light: inset 0 1px 0 0 #ffffff, 0 0 0 0.5px rgba(0, 0, 0, 0.5), 0 1px 2px rgba(0, 0, 0, 0.4),
+      0 5px 14px -4px rgba(0, 0, 0, 0.6);
   }
+}
+
+/* Reduce Transparency (System Settings, Accessibility): glass turns solid. The shapes, rims
+   and shadows stay; nothing shows through and nothing is blurred. */
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --window: var(--bg);
+    --clear: var(--surface-2);
+    --sheet: var(--surface);
+    --glass: var(--surface);
+    --glass-control: light-dark(#ffffff, #3a3a40);
+    --glass-float: light-dark(#ffffff, #2c2c31);
+    --glass-thin: light-dark(#ffffff, #2c2c31);
+    --glass-lit: light-dark(#ffffff, #3a3a40);
+    --frost-thin: none;
+    --frost: none;
+    --frost-deep: none;
+  }
+}
+
+/* Increase Contrast: every edge is drawn. */
+@media (prefers-contrast: more) {
+  :root {
+    --edge: 0 0 0 1px color-mix(in srgb, var(--text) 50%, transparent);
+    --border: var(--border-strong);
+  }
+}
+
+/* The window is see-through, so a blurred copy of the page is see-through too, and laid over
+   the page it would let the sharp page show through. `--frost` therefore ends with this filter
+   (its SVG is in index.html), which puts the window's own colour behind the blurred copy. */
+#glass-back feFlood {
+  flood-color: var(--bg);
 }
 
 * {
@@ -182,48 +291,79 @@ code,
 
 /* ------------------------------------------------------------------ layout */
 
+/* The window's frost comes from the sidebar (see there), so that the sidebar itself stays
+   clear. With the sidebar hidden, the window carries it. */
 .app {
   display: flex;
   height: 100vh;
 }
 
+.app.sidebar-hidden {
+  background: var(--window);
+}
+
 .main {
+  position: relative;
   flex: 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
-  background: var(--bg);
-  border-left: 1px solid var(--border);
 }
 
-/* The toolbar stays empty until the page's headline has scrolled away. */
+/* The toolbar floats over the page: its controls are capsules of glass, and the page scrolls
+   under them. It names the panel only once the page's headline has scrolled away. */
 .toolbar {
+  position: absolute;
+  z-index: 30;
+  top: 0;
+  right: 0;
+  left: 0;
   height: 52px;
-  flex: none;
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 0 14px 0 32px;
-  border-bottom: 1px solid transparent;
-  transition: border-color 0.18s;
+  gap: 10px;
+  /* The title lines up with the page's left edge; the buttons sit in the window's corner. */
+  padding: 0 12px 0 32px;
 }
 
-.toolbar.scrolled {
-  border-bottom-color: var(--border);
+/* A capsule of thin glass over the page. `--lens` (glass.ts) bends the page at its rim. */
+.toolbar-title,
+.toolbar-actions,
+.toolbar > .icon-btn {
+  background: var(--glass-thin);
+  backdrop-filter: var(--lens, ) var(--frost-thin);
+  box-shadow: var(--rim), var(--edge), var(--shadow);
+}
+
+.toolbar > .icon-btn {
+  width: 36px;
+  height: 36px;
+}
+
+.toolbar > .icon-btn:hover:not(:disabled) {
+  background: linear-gradient(var(--hover), var(--hover)), var(--glass-thin);
 }
 
 .toolbar-title {
-  flex: 1;
+  flex: 0 1 auto;
   min-width: 0;
+  max-width: 640px;
   overflow: hidden;
+  padding: 0 16px;
+  border-radius: var(--capsule);
   font-weight: 600;
+  line-height: 36px;
   text-overflow: ellipsis;
   white-space: nowrap;
   opacity: 0;
-  transform: translateY(3px);
+  transform: translateY(-4px) scale(0.97);
   transition:
-    opacity 0.18s,
-    transform 0.18s;
+    opacity 0.2s,
+    transform 0.35s var(--spring);
+}
+
+.toolbar-title:empty {
+  display: none;
 }
 
 .toolbar.scrolled .toolbar-title {
@@ -234,12 +374,21 @@ code,
 .toolbar-actions {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 2px;
+  height: 36px;
+  margin-left: auto;
+  padding: 0 4px;
+  border-radius: var(--capsule);
 }
 
+/* The page scrolls under the toolbar and fades out toward the top of the window, in place of
+   a line under the toolbar. */
 .content {
   flex: 1;
   overflow-y: auto;
+  padding-top: 52px;
+  scroll-padding-top: 64px;
+  mask-image: linear-gradient(to bottom, transparent, #000 58px);
 }
 
 .loading {
@@ -249,40 +398,79 @@ code,
   color: var(--text-3);
 }
 
+/* An error floats under the toolbar until it is clicked away. */
 .banner-error {
-  padding: 8px 32px;
-  border-bottom: 1px solid var(--border);
-  background: var(--danger-soft);
+  position: absolute;
+  z-index: 25;
+  top: 58px;
+  left: 50%;
+  max-width: min(720px, calc(100% - 64px));
+  padding: 8px 18px;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--danger) 9%, var(--glass-float));
+  backdrop-filter: var(--frost);
+  box-shadow: var(--rim), 0 0 0 0.5px color-mix(in srgb, var(--danger) 45%, transparent), var(--shadow-m);
   color: var(--danger);
   font-size: 12.5px;
+  transform: translateX(-50%);
 }
 
 /* ----------------------------------------------------------------- sidebar */
 
+/* A pane of clear glass that floats in the window, inset from its edges. The desktop shows
+   through it more than through the rest of the window: its last shadow is the window's frost,
+   spread over everything outside the pane, so the pane itself is a gap in it. */
 .sidebar {
-  width: 256px;
+  position: relative;
+  width: 248px;
   flex: none;
   display: flex;
   flex-direction: column;
-  padding: 0 10px 10px;
-  /* A light tint over the native vibrancy keeps text readable without it (e.g. Reduce Transparency). */
-  background: var(--sidebar-tint);
+  margin: 8px 0 8px 8px;
+  padding: 0 8px 8px;
+  border-radius: 18px;
+  /* The tint keeps text readable where the system draws no blur (Reduce Transparency). */
+  background: var(--clear);
+  box-shadow:
+    var(--rim),
+    var(--edge),
+    var(--shadow-m),
+    0 0 0 100vmax var(--window);
 }
 
+/* The sheen around a large pane of glass: brightest where the light comes in, at the top
+   left, and where it leaves, at the bottom right. Not for a pane that scrolls, like the seat
+   menu: the sheen would scroll away with what is in it. */
+.sidebar::after,
+.composer-card::after,
+.sheet::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background: var(--sheen);
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+
+/* Level with the toolbar's capsules and the window's traffic lights. It reaches up past the
+   pane to the window's edge, so the window can be dragged from there too. */
 .sidebar-top {
-  height: 52px;
+  height: 44px;
   flex: none;
   display: flex;
   align-items: center;
   justify-content: flex-end;
   gap: 2px;
+  margin: -8px -8px 8px;
+  padding: 8px 8px 0;
 }
 
 /* With the sidebar hidden, the toolbar starts right of the window's traffic lights. */
-.app.sidebar-hidden .main {
-  border-left: none;
-}
-
 .app.sidebar-hidden .toolbar {
   padding-left: 84px;
 }
@@ -327,8 +515,11 @@ code,
   background: var(--hover);
 }
 
-.new-panel.active {
-  background: var(--active);
+/* The chosen row is lit from inside the glass. */
+.new-panel.active,
+.history-item.active {
+  background: var(--glass-lit);
+  box-shadow: var(--rim), var(--edge), var(--shadow-control);
 }
 
 kbd {
@@ -370,8 +561,11 @@ kbd {
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 1px;
+  gap: 2px;
   overflow-y: auto;
+  /* Room for the chosen row's hairline and shadow, which the scrolling would cut off. */
+  margin: 0 -4px;
+  padding: 1px 4px 6px;
 }
 
 .history[hidden] {
@@ -402,12 +596,8 @@ kbd {
   text-align: left;
 }
 
-.history-item:hover {
+.history-item:hover:not(.active) {
   background: var(--hover);
-}
-
-.history-item.active {
-  background: var(--active);
 }
 
 .history-q {
@@ -447,9 +637,10 @@ kbd {
   width: 22px;
   height: 22px;
   border: none;
-  border-radius: var(--radius-s);
-  background: var(--surface);
-  box-shadow: var(--shadow), 0 0 0 1px var(--border);
+  border-radius: 50%;
+  background: var(--glass-float);
+  backdrop-filter: var(--frost);
+  box-shadow: var(--rim), var(--edge), var(--shadow-control);
   color: var(--text-2);
   opacity: 0;
 }
@@ -557,10 +748,11 @@ kbd {
 }
 
 .quota-track {
-  height: 3px;
+  height: 4px;
   overflow: hidden;
-  border-radius: 999px;
-  background: var(--border-strong);
+  border-radius: var(--capsule);
+  background: var(--well);
+  box-shadow: inset 0 0.5px 1px rgba(0, 0, 0, 0.1);
 }
 
 .quota-fill {
@@ -592,14 +784,22 @@ kbd {
   height: 28px;
   flex: none;
   border: none;
-  border-radius: 7px;
+  border-radius: 50%;
   background: transparent;
   color: var(--text-2);
+  transition:
+    background 0.15s,
+    color 0.15s,
+    transform 0.3s var(--spring);
 }
 
 .icon-btn:hover:not(:disabled) {
   background: var(--hover);
   color: var(--text);
+}
+
+.icon-btn:active:not(:disabled) {
+  transform: scale(0.9);
 }
 
 .icon-btn:disabled {
@@ -611,22 +811,32 @@ kbd {
   color: var(--text);
 }
 
+/* A button is a capsule of glass, raised a little. */
 .btn {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   height: 28px;
-  padding: 0 12px;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius);
-  background: var(--surface);
+  padding: 0 13px;
+  border: none;
+  border-radius: var(--capsule);
+  background: var(--glass-control);
+  box-shadow: var(--rim), var(--edge), var(--shadow-control);
   font-size: 12.5px;
   font-weight: 500;
   white-space: nowrap;
+  transition:
+    background 0.15s,
+    color 0.15s,
+    transform 0.3s var(--spring);
 }
 
 .btn:hover:not(:disabled) {
-  background: var(--surface-2);
+  background: linear-gradient(var(--hover), var(--hover)), var(--glass-control);
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.96);
 }
 
 .btn:disabled {
@@ -635,13 +845,13 @@ kbd {
 
 .btn.small {
   height: 26px;
-  padding: 0 10px;
+  padding: 0 11px;
   font-size: 12px;
 }
 
 .btn.ghost {
-  border-color: transparent;
   background: transparent;
+  box-shadow: none;
   color: var(--text-2);
 }
 
@@ -651,20 +861,21 @@ kbd {
 }
 
 .btn.primary {
-  border-color: transparent;
-  background: var(--accent);
+  background: var(--ink);
+  box-shadow: var(--ink-light);
   color: var(--accent-text);
 }
 
 .btn.primary:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--accent) 86%, var(--surface));
+  background: var(--ink);
+  filter: brightness(1.12);
 }
 
 /* A small outlined label: "beta", "recommended". */
 .beta,
 .tag {
-  padding: 0 5px;
-  border-radius: 4px;
+  padding: 0 6px;
+  border-radius: var(--capsule);
   font-size: 9.5px;
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -699,30 +910,36 @@ kbd {
   display: inline-flex;
   gap: 2px;
   margin-bottom: 22px;
-  padding: 2px;
-  border-radius: 9px;
-  background: var(--surface-2);
+  padding: 3px;
+  border-radius: var(--capsule);
+  background: var(--well);
+  box-shadow: inset 0 0.5px 1.5px rgba(0, 0, 0, 0.1);
 }
 
 .segmented button {
   padding: 4px 14px;
   border: none;
-  border-radius: 7px;
+  border-radius: var(--capsule);
   background: transparent;
   color: var(--text-2);
   font-size: 12px;
   font-weight: 500;
+  transition:
+    color 0.15s,
+    transform 0.3s var(--spring);
 }
 
 .segmented button:hover:not(.on) {
   color: var(--text);
 }
 
+.segmented button:active {
+  transform: scale(0.96);
+}
+
 .segmented button.on {
-  background: var(--surface);
-  box-shadow:
-    0 1px 2px rgba(0, 0, 0, 0.1),
-    0 0 0 1px var(--border);
+  background: var(--glass-control);
+  box-shadow: var(--rim), var(--edge), var(--shadow-control);
   color: var(--text);
 }
 
@@ -736,9 +953,9 @@ kbd {
 
 .error-box {
   margin: 0 0 10px;
-  padding: 10px 12px;
+  padding: 10px 14px;
   border: 1px solid color-mix(in srgb, var(--danger) 22%, transparent);
-  border-radius: 10px;
+  border-radius: 14px;
   background: var(--danger-soft);
   color: var(--danger);
   font-size: 12.5px;
@@ -751,8 +968,8 @@ kbd {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 9px 12px;
-  border-radius: 10px;
+  padding: 9px 14px;
+  border-radius: 14px;
   background: var(--warning-soft);
   color: var(--warning);
   font-size: 12.5px;
@@ -769,8 +986,8 @@ kbd {
   flex: none;
   align-items: center;
   gap: 3px;
-  padding: 0 5px;
-  border-radius: 4px;
+  padding: 0 6px;
+  border-radius: var(--capsule);
   box-shadow: inset 0 0 0 1px var(--border-strong);
   color: var(--text-2);
   font-size: 10px;
@@ -823,21 +1040,20 @@ kbd {
   text-wrap: pretty;
 }
 
+/* The question box is a slab of glass on the window. */
 .composer-card {
   position: relative;
-  padding: 16px 14px 12px;
-  border: 1px solid var(--border-strong);
+  padding: 18px 16px 14px;
   border-radius: var(--radius-l);
-  background: var(--surface);
-  box-shadow: var(--shadow-m);
-  transition:
-    border-color 0.15s,
-    box-shadow 0.15s;
+  background: var(--glass);
+  box-shadow: var(--rim), var(--edge), var(--shadow-m);
+  transition: box-shadow 0.2s;
 }
 
 .composer-card:focus-within {
-  border-color: color-mix(in srgb, var(--text) 38%, transparent);
   box-shadow:
+    var(--rim),
+    0 0 0 0.5px color-mix(in srgb, var(--text) 45%, transparent),
     var(--shadow-m),
     0 0 0 4px var(--accent-soft);
 }
@@ -903,7 +1119,8 @@ kbd {
   flex: 1;
 }
 
-/* Chips: filled means on the panel or switched on, outlined means available or off. */
+/* Chips: a raised capsule of glass means on the panel or switched on, an outline means
+   available or off. */
 .agent-chip,
 .toggle-chip,
 .admin-chip {
@@ -911,17 +1128,18 @@ kbd {
   align-items: center;
   gap: 6px;
   height: 30px;
-  padding: 0 11px;
+  padding: 0 12px;
   border: 1px solid var(--border-strong);
-  border-radius: 999px;
+  border-radius: var(--capsule);
   background: transparent;
   color: var(--text-2);
   font-size: 12.5px;
   font-weight: 500;
   transition:
-    background 0.12s,
-    border-color 0.12s,
-    color 0.12s;
+    background 0.15s,
+    border-color 0.15s,
+    color 0.15s,
+    transform 0.3s var(--spring);
 }
 
 .agent-chip:hover:not(:disabled),
@@ -931,16 +1149,23 @@ kbd {
   color: var(--text);
 }
 
+.agent-chip:active:not(:disabled),
+.toggle-chip:active,
+.admin-chip:active {
+  transform: scale(0.96);
+}
+
 .agent-chip.on,
 .toggle-chip.on {
   border-color: transparent;
-  background: var(--surface-2);
+  background: var(--glass-control);
+  box-shadow: var(--rim), var(--edge), var(--shadow-control);
   color: var(--text);
 }
 
 .agent-chip.on:hover:not(:disabled),
 .toggle-chip.on:hover {
-  background: var(--surface-3);
+  background: linear-gradient(var(--hover), var(--hover)), var(--glass-control);
 }
 
 /* An agent that is not on the panel yet: an offer, not a seat. */
@@ -1003,6 +1228,7 @@ kbd {
   border: none;
   border-radius: 50%;
   background: var(--text-2);
+  box-shadow: var(--shadow-control);
   color: var(--surface);
 }
 
@@ -1036,33 +1262,38 @@ kbd {
 
 /* The last row leaves room for the send button, which stays in the card's corner. */
 .composer-card > .composer-row:last-child {
-  padding-right: 44px;
+  padding-right: 46px;
 }
 
 .send {
   position: absolute;
-  right: 12px;
-  bottom: 11px;
+  right: 14px;
+  bottom: 12px;
   display: grid;
   place-items: center;
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
   flex: none;
   border: none;
   border-radius: 50%;
-  background: var(--accent);
+  background: var(--ink);
+  box-shadow: var(--ink-light);
   color: var(--accent-text);
-  transition:
-    transform 0.1s,
-    background 0.15s;
+  transition: transform 0.3s var(--spring);
 }
 
 .send:hover:not(:disabled) {
-  transform: scale(1.06);
+  transform: scale(1.07);
 }
 
+.send:active:not(:disabled) {
+  transform: scale(0.94);
+}
+
+/* Nothing to send yet: a recess where the button will be. */
 .send:disabled {
-  background: var(--surface-3);
+  background: var(--well);
+  box-shadow: inset 0 0.5px 1.5px rgba(0, 0, 0, 0.12);
   color: var(--text-3);
 }
 
@@ -1133,17 +1364,27 @@ kbd {
   z-index: 40;
   top: calc(100% + 6px);
   left: 0;
-  width: 300px;
+  width: 304px;
   max-height: 440px;
   overflow-y: auto;
   padding: 10px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-m);
-  background: var(--surface);
-  box-shadow: var(--shadow-pop);
+  border-radius: 18px;
+  background: var(--glass-float);
+  backdrop-filter: var(--frost);
+  box-shadow: var(--rim), var(--edge), var(--shadow-pop);
   color: var(--text);
   font-size: 12.5px;
   text-align: left;
+  transform-origin: 24px 0;
+  animation: pop 0.28s var(--spring);
+}
+
+/* Glass that appears grows out of what was clicked. */
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
 }
 
 .seat-menu h4 {
@@ -1174,9 +1415,9 @@ kbd {
   align-items: center;
   gap: 8px;
   width: 100%;
-  padding: 5px 8px;
+  padding: 6px 9px;
   border: 0;
-  border-radius: 7px;
+  border-radius: var(--radius-s);
   background: transparent;
   color: var(--text);
   text-align: left;
@@ -1196,21 +1437,26 @@ kbd {
   background: var(--accent-soft);
 }
 
+/* A field is a recess in the glass. */
 .seat-custom {
   width: 100%;
   margin-top: 6px;
-  padding: 5px 8px;
-  border: 1px solid var(--border-strong);
-  border-radius: 7px;
+  padding: 6px 10px;
+  border: none;
+  border-radius: var(--radius-s);
   outline: none;
-  background: var(--surface-2);
+  background: var(--well);
+  box-shadow: inset 0 0.5px 1.5px rgba(0, 0, 0, 0.12);
   color: var(--text);
   font: 12px var(--mono);
   user-select: text;
 }
 
 .seat-custom:focus {
-  border-color: var(--text-2);
+  box-shadow:
+    inset 0 0.5px 1.5px rgba(0, 0, 0, 0.12),
+    0 0 0 1px var(--text-2),
+    0 0 0 4px var(--accent-soft);
 }
 
 .seat-options {
@@ -1225,21 +1471,27 @@ kbd {
   align-items: center;
   gap: 5px;
   height: 26px;
-  padding: 0 10px;
+  padding: 0 11px;
   border: 1px solid var(--border-strong);
-  border-radius: 999px;
+  border-radius: var(--capsule);
   background: transparent;
   color: var(--text-2);
   font-size: 12px;
+  transition: transform 0.3s var(--spring);
 }
 
-.seat-options button:hover {
+.seat-options button:hover:not(.on) {
   background: var(--hover);
+}
+
+.seat-options button:active {
+  transform: scale(0.95);
 }
 
 .seat-options button.on {
   border-color: transparent;
-  background: var(--accent);
+  background: var(--ink);
+  box-shadow: var(--ink-light);
   color: var(--accent-text);
 }
 
@@ -1345,10 +1597,10 @@ kbd {
   display: flex;
   gap: 10px;
   margin-bottom: 18px;
-  padding: 10px 14px;
-  border: 1px solid color-mix(in srgb, var(--warning) 40%, transparent);
+  padding: 10px 16px;
   border-radius: var(--radius-m);
-  background: var(--warning-soft);
+  background: linear-gradient(var(--warning-soft), var(--warning-soft)), var(--sheet);
+  box-shadow: var(--rim), 0 0 0 0.5px color-mix(in srgb, var(--warning) 55%, transparent), var(--shadow);
   color: var(--warning);
 }
 
@@ -1367,15 +1619,16 @@ kbd {
 }
 
 .attention-item {
-  padding: 2px 10px;
-  border: 1px solid color-mix(in srgb, var(--warning) 45%, transparent);
-  border-radius: 999px;
-  background: var(--surface);
+  padding: 2px 11px;
+  border: none;
+  border-radius: var(--capsule);
+  background: var(--glass-control);
+  box-shadow: var(--rim), 0 0 0 0.5px color-mix(in srgb, var(--warning) 60%, transparent), var(--shadow-control);
   color: var(--text);
 }
 
 .attention-item:hover {
-  background: var(--surface-2);
+  background: linear-gradient(var(--hover), var(--hover)), var(--glass-control);
 }
 
 /* ------------------------------------------------------------------- panes */
@@ -1396,32 +1649,37 @@ kbd {
   grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
 }
 
+/* An agent's pane is a frosted sheet on the window. */
 .pane {
   position: relative;
   display: flex;
   flex-direction: column;
   min-width: 0;
   overflow: hidden;
-  border: 1px solid var(--border);
   border-radius: var(--radius-m);
-  background: var(--surface);
-  box-shadow: var(--shadow);
+  background: var(--sheet);
+  box-shadow: var(--rim), var(--edge), var(--shadow);
 }
 
+/* Folded, it lies flatter, and lifts when pointed at. */
 .pane.collapsed {
   align-self: start;
-  box-shadow: none;
-  transition: border-color 0.12s;
+  box-shadow: var(--rim), var(--edge), var(--shadow-control);
+  transition:
+    box-shadow 0.2s,
+    transform 0.3s var(--spring);
 }
 
 .pane.collapsed:hover {
-  border-color: var(--border-strong);
+  box-shadow: var(--rim), var(--edge), var(--shadow);
+  transform: translateY(-1px);
 }
 
 .pane.needs-you {
-  border-color: var(--warning);
   box-shadow:
-    0 0 0 3px var(--warning-soft),
+    var(--rim),
+    0 0 0 1px var(--warning),
+    0 0 0 4px var(--warning-soft),
     var(--shadow);
 }
 
@@ -1474,9 +1732,9 @@ kbd {
 /* Model and effort. */
 .chip {
   overflow: hidden;
-  padding: 1px 6px;
-  border-radius: 5px;
-  background: var(--surface-2);
+  padding: 1px 7px;
+  border-radius: var(--capsule);
+  background: var(--well);
   color: var(--text-2);
   font-size: 10.5px;
   text-overflow: ellipsis;
@@ -1542,8 +1800,8 @@ kbd {
   gap: 4px;
   height: 20px;
   padding: 0 8px;
-  border-radius: 999px;
-  background: var(--surface-2);
+  border-radius: var(--capsule);
+  background: var(--well);
   color: var(--text-2);
   font-size: 11px;
   font-weight: 600;
@@ -1588,27 +1846,27 @@ kbd {
 .view-toggle {
   display: inline-flex;
   flex: none;
+  gap: 1px;
   padding: 2px;
-  border-radius: 7px;
-  background: var(--surface-2);
+  border-radius: var(--capsule);
+  background: var(--well);
+  box-shadow: inset 0 0.5px 1.5px rgba(0, 0, 0, 0.1);
 }
 
 .view-toggle button {
   display: inline-grid;
   place-items: center;
-  width: 26px;
+  width: 28px;
   height: 22px;
   border: 0;
-  border-radius: 5px;
+  border-radius: var(--capsule);
   background: transparent;
   color: var(--text-3);
 }
 
 .view-toggle button.on {
-  background: var(--surface);
-  box-shadow:
-    0 1px 2px rgba(0, 0, 0, 0.1),
-    0 0 0 1px var(--border);
+  background: var(--glass-control);
+  box-shadow: var(--rim), var(--edge), var(--shadow-control);
   color: var(--text);
 }
 
@@ -1624,7 +1882,7 @@ kbd {
   padding: 6px 14px;
   border: none;
   border-bottom: 1px solid var(--border);
-  background: var(--surface-2);
+  background: var(--hover);
   color: var(--text-2);
   font-size: 11.5px;
   text-align: left;
@@ -1637,7 +1895,7 @@ kbd {
   margin: 0;
   padding: 6px 14px;
   border-bottom: 1px solid var(--border);
-  background: var(--surface-2);
+  background: var(--hover);
   list-style: none;
   user-select: text;
 }
@@ -1722,9 +1980,9 @@ kbd {
   border-radius: 5px;
   background: linear-gradient(
     90deg,
-    var(--surface-2) 0%,
-    color-mix(in srgb, var(--agent, var(--text-3)) 24%, var(--surface-2)) 50%,
-    var(--surface-2) 100%
+    var(--well) 0%,
+    color-mix(in srgb, var(--agent, var(--text-3)) 30%, var(--well)) 50%,
+    var(--well) 100%
   );
   background-size: 200% 100%;
   animation: shimmer 1.5s linear infinite;
@@ -1824,15 +2082,15 @@ kbd {
 .md code {
   padding: 1px 5px;
   border-radius: 5px;
-  background: var(--surface-2);
+  background: var(--hover);
   font-size: 12px;
 }
 
 .md pre {
-  padding: 10px 12px;
+  padding: 10px 14px;
   overflow-x: auto;
-  border-radius: 10px;
-  background: var(--surface-2);
+  border-radius: 12px;
+  background: var(--hover);
 }
 
 .md pre code {
@@ -1900,14 +2158,13 @@ kbd {
 
 /* ------------------------------------------------------------ administrator */
 
-/* The report is the one raised sheet on the page. */
+/* The report is the one sheet of paper on the glass. */
 .admin {
   margin-top: 28px;
   overflow: clip;
-  border: 1px solid var(--border);
   border-radius: var(--radius-l);
   background: var(--surface);
-  box-shadow: var(--shadow-m);
+  box-shadow: var(--edge), var(--shadow-m);
 }
 
 .admin-head {
@@ -1929,11 +2186,12 @@ kbd {
 .admin-icon {
   display: grid;
   place-items: center;
-  width: 30px;
-  height: 30px;
+  width: 32px;
+  height: 32px;
   flex: none;
-  border-radius: 9px;
+  border-radius: 50%;
   background: var(--surface-2);
+  box-shadow: var(--rim), var(--edge);
   color: var(--text);
 }
 
@@ -1974,10 +2232,11 @@ kbd {
 
 .rerun select {
   height: 26px;
-  padding: 0 6px;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius);
-  background: var(--surface);
+  padding: 0 8px;
+  border: none;
+  border-radius: var(--capsule);
+  background: var(--glass-control);
+  box-shadow: var(--rim), var(--edge), var(--shadow-control);
   font-size: 12px;
 }
 
@@ -1991,16 +2250,17 @@ kbd {
 }
 
 .progress {
-  height: 4px;
+  height: 6px;
   overflow: hidden;
-  border-radius: 2px;
-  background: var(--surface-3);
+  border-radius: var(--capsule);
+  background: var(--well);
+  box-shadow: inset 0 0.5px 1.5px rgba(0, 0, 0, 0.12);
 }
 
 .progress-bar {
   height: 100%;
-  border-radius: 2px;
-  background: var(--text);
+  border-radius: var(--capsule);
+  background: var(--ink);
   transition: width 0.4s ease;
 }
 
@@ -2055,7 +2315,7 @@ kbd {
   height: 440px;
   margin-bottom: 18px;
   overflow: hidden;
-  border-radius: 10px;
+  border-radius: 14px;
   background: #16171d;
 }
 
@@ -2168,7 +2428,7 @@ kbd {
   margin: 8px 0 0;
   padding: 12px 14px;
   overflow: auto;
-  border-radius: 10px;
+  border-radius: 14px;
   background: var(--surface-2);
   font: 11.5px/1.5 var(--mono);
   white-space: pre-wrap;
@@ -2836,6 +3096,8 @@ table.matrix {
 
 /* ------------------------------------------------------------------- sheet */
 
+/* The scrim dims the window. It only changes colour as it appears: an element that fades by
+   opacity would hide the page from the sheet's blur while it does. */
 .sheet-backdrop {
   position: fixed;
   inset: 0;
@@ -2844,39 +3106,41 @@ table.matrix {
   justify-content: center;
   align-items: flex-start;
   padding-top: 6vh;
-  background: rgba(0, 0, 0, 0.28);
-  animation: fade 0.15s ease;
+  background: var(--scrim);
+  animation: dim 0.2s ease;
 }
 
+/* A sheet is a thick pane of glass over the window, which it blurs. */
 .sheet {
+  position: relative;
   display: flex;
   flex-direction: column;
   width: min(820px, 92vw);
   max-height: 86vh;
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  background: var(--surface);
-  box-shadow: var(--shadow-pop);
-  animation: rise 0.18s ease;
+  border-radius: 26px;
+  background: var(--glass-float);
+  backdrop-filter: var(--frost-deep);
+  box-shadow: var(--rim), var(--edge), var(--shadow-pop);
+  animation: rise 0.32s var(--spring);
 }
 
-@keyframes fade {
+@keyframes dim {
   from {
-    opacity: 0;
+    background: transparent;
   }
 }
 
 @keyframes rise {
   from {
     opacity: 0;
-    transform: translateY(8px) scale(0.99);
+    transform: translateY(10px) scale(0.97);
   }
 }
 
 .sheet-head {
   display: flex;
   align-items: center;
-  padding: 14px 14px 12px 24px;
+  padding: 16px 16px 12px 26px;
   border-bottom: 1px solid var(--border);
 }
 
@@ -2889,7 +3153,7 @@ table.matrix {
 
 .sheet-body {
   overflow-y: auto;
-  padding: 4px 24px 24px;
+  padding: 4px 26px 24px;
 }
 
 .sheet-body .section-title {
@@ -2904,7 +3168,7 @@ table.matrix {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 12px 16px 12px 20px;
+  padding: 12px 18px 14px 22px;
   border-top: 1px solid var(--border);
 }
 
@@ -2918,14 +3182,18 @@ table.matrix {
   display: flex;
   align-items: flex-start;
   gap: 10px;
-  padding: 11px 14px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
+  padding: 12px 16px;
+  border-radius: var(--radius-m);
+  background: var(--glass);
+  box-shadow: var(--rim), var(--edge);
+  transition: box-shadow 0.2s;
 }
 
 .run-mode-option.on {
-  border-color: var(--text);
-  box-shadow: inset 0 0 0 0.5px var(--text);
+  box-shadow:
+    var(--rim),
+    0 0 0 1.5px var(--text),
+    var(--shadow-control);
 }
 
 .run-mode-option input {
@@ -2950,9 +3218,10 @@ table.matrix {
 }
 
 .agent-setting {
-  padding: 12px 14px 14px;
-  border: 1px solid var(--border);
-  border-radius: 12px;
+  padding: 12px 16px 16px;
+  border-radius: var(--radius-m);
+  background: var(--glass);
+  box-shadow: var(--rim), var(--edge);
 }
 
 .agent-setting-head {
@@ -3004,22 +3273,26 @@ table.matrix {
   font-size: 11px;
 }
 
+/* A field is a recess in the glass. */
 .sheet input:not([type='checkbox']):not([type='radio']),
 .sheet select {
   height: 28px;
-  padding: 0 8px;
-  border: 1px solid var(--border-strong);
-  border-radius: 7px;
+  padding: 0 10px;
+  border: none;
+  border-radius: var(--radius-s);
   outline: none;
-  background: var(--surface);
+  background: var(--well);
+  box-shadow: inset 0 0.5px 1.5px rgba(0, 0, 0, 0.12);
   font-size: 12.5px;
   user-select: text;
 }
 
 .sheet input:not([type='checkbox']):not([type='radio']):focus,
 .sheet select:focus {
-  border-color: var(--text-2);
-  box-shadow: 0 0 0 3px var(--accent-soft);
+  box-shadow:
+    inset 0 0.5px 1.5px rgba(0, 0, 0, 0.12),
+    0 0 0 1px var(--text-2),
+    0 0 0 4px var(--accent-soft);
 }
 
 .panel-settings {
