@@ -353,3 +353,7 @@ The owner asked to have the latest version launched from the local source code. 
 ## #86 Is the panel set-up saved each time? (done, 2026-12-10)
 
 Looking at the launched app, the owner asked whether the set-up in the question box is saved. It is: the seats (agent, model and effort), the administrator and the folder are saved on every change and come back at the next launch, and the Terminals or Background choice is kept with the settings. The web search chip is the exception: it starts each new panel from the default in Settings. No code change.
+
+## #87 Remember the web search choice (done, 2026-12-10)
+
+After #86 the owner asked that the web search chip be remembered like the rest of the set-up. The chip now writes to the settings, as the Terminals chip does, so the choice comes back with the next panel and the next launch, and the checkbox in Settings shows the same value. Checked in a hidden copy with a fresh profile: the choice held through a reload, a new panel and a relaunch, both on and off. The owner's open copy shows it after its next rebuild and relaunch.

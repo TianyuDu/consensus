@@ -60,7 +60,8 @@ export function Composer({ agents, settings, draft, onStart, onSettingsChange }:
     const id = installed(settings.adminAgent) ? settings.adminAgent : (agents.find((a) => a.installed)?.id ?? 'claude')
     return { agent: id, model: '', effort: '' }
   })
-  const [research, setResearch] = useState(settings.research)
+  // Kept with the settings, like the run mode, so the choice comes back with the next panel.
+  const research = settings.research
   const [folder, setFolder] = useState<string>(() => {
     const saved = loadSaved().folder
     return typeof saved === 'string' ? saved : ''
@@ -244,7 +245,7 @@ export function Composer({ agents, settings, draft, onStart, onSettingsChange }:
             </button>
             <button
               className={`toggle-chip ${research ? 'on' : ''}`}
-              onClick={() => setResearch((r) => !r)}
+              onClick={() => onSettingsChange({ ...settings, research: !research })}
               title={
                 research
                   ? 'Research mode: agents may search the web and cite sources (slower)'
