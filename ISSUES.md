@@ -278,10 +278,14 @@ After the check in #65 the owner decided: the university email address on the co
 
 The check in #65 found that the sidebar never drew the account line that #32, the README and the changelog describe: the main process asked each CLI for it, but the part of the sidebar that shows it was never committed. The owner asked for it to be fixed. Each agent's signed-in account now shows under its name, as #32 said. A README picture must not show it; the handoff note says how to leave it out.
 
-## #68 A better name for the app (in progress, 2026-12-10)
+## #68 A better name for the app (done, 2026-12-10)
 
-Consensus is also the name of an existing AI search engine for research, whose company filed a trademark for it, so the owner asked for a better name. Candidates were researched for products that already use them and put to the owner; nothing is renamed until they choose. A first round offered Triangulate, Wideband, Plenum and Conclave. The owner then asked for names drawn from the economics literature: Condorcet, Focal Point, Borda, Common Prior, Tâtonnement and Representative Agent. A third round followed the owner's own idea, names about belief: Posterior, Credence, Posteriori, Priors, Sufficient Statistic and Martingale.
+Consensus is also the name of an existing AI search engine for research, whose company filed a trademark for it, so the owner asked for a better name. Candidates were researched for products that already use them and put to the owner; nothing is renamed until they choose. A first round offered Triangulate, Wideband, Plenum and Conclave. The owner then asked for names drawn from the economics literature: Condorcet, Focal Point, Borda, Common Prior, Tâtonnement and Representative Agent. A third round followed the owner's own idea, names about belief: Posterior, Credence, Posteriori, Priors, Sufficient Statistic and Martingale. The owner ruled Martingale out, since a panel's belief is formed in one update and not along a path, and chose Posterior: the belief held after one update on all the evidence.
 
 ## #69 Rebuild the download on this Mac (planned, 2026-12-10)
 
 The released `.dmg` was built on another Mac and could not be inspected, so the owner wants it rebuilt. It waits for #68: the name is in the app and in the file name, so the build comes after the name is settled.
+
+## #70 Rename the app to Posterior (in progress, 2026-12-10)
+
+The owner chose the name Posterior (#68). The app's name changes everywhere it is shown or built: the window, the menus, the bundle and its id, the download's file name, the README, the website and the notes. The report's consensus score keeps its name, since it measures consensus. Saved panels and settings must stay reachable.
