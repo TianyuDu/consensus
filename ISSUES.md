@@ -325,3 +325,7 @@ The owner said to turn on GitHub Pages. It serves the `docs/` folder of `main` a
 ## #79 Update the description and website on GitHub (done, 2026-12-10)
 
 The owner asked for the two fields on the repository's page to be updated. The description now opens with the new headline, "Ask every model. See what holds up.", followed by one sentence on what the app does, and the website field points at https://tianyudu.github.io/posterior/.
+
+## #80 A better example for the pictures (planned, 2026-12-10)
+
+The owner finds the GPU training-time example too narrow and the matrix example not applicable enough, and suggested a bubble tea shop, without being sure. Proposed: one everyday question that asks for both a ranking and numbers, so that the panel, the matrix and the estimates pictures all come from the same panel. Retaking the pictures needs a live panel, so it waits for the owner to settle the question.
