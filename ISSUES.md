@@ -241,3 +241,7 @@ The owner wanted the app restyled in the liquid glass style of recent macOS. The
 ## #58 Keep the glass see-through in the background (done, 2026-12-09)
 
 After #57 the owner asked that the window stay see-through while another app is in front. macOS otherwise draws the blur behind an inactive window flat, so the glass would show the desktop only while Consensus is the active app; the window now keeps its blur either way (`visualEffectState: 'active'`). Checked that the app starts and draws with it in a hidden test copy, which shows no blur, so the effect itself is still to be seen in a window on screen. Landing it restarted the owner's dev app once, after checking that no agent was running.
+
+## #59 Retake the README pictures in the glass look (in progress, 2026-12-09)
+
+After #57 the README still showed the look before it. The owner asked for its three pictures (the whole window, the matrix, the estimates) to be retaken in the glass look, from live panels.
