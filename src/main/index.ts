@@ -185,7 +185,9 @@ function createWindow(): void {
     titleBarStyle: 'hiddenInset',
     trafficLightPosition: { x: 18, y: 20 },
     vibrancy: 'sidebar',
-    visualEffectState: 'followWindow',
+    // The window is glass (styles.css). 'active' keeps the desktop blurred behind it while another
+    // app is in front; left to follow the window, macOS draws an inactive window's blur flat.
+    visualEffectState: 'active',
     backgroundColor: '#00000000',
     webPreferences: {
       preload: path.join(__dirname, '../preload/index.js'),
