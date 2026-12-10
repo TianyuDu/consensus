@@ -107,8 +107,15 @@
         -webkit-background-clip: text;
         background-clip: text;
         color: transparent;
+        -webkit-text-fill-color: transparent;
         font-style: italic;
         padding-right: 0.08em;
+      }
+      /* Selected, the line keeps its colours: the text stays see-through and the highlight is a light wash. */
+      .headline em::selection {
+        background: rgba(76, 141, 246, 0.22);
+        color: transparent;
+        -webkit-text-fill-color: transparent;
       }
       .lead {
         max-width: 36em;

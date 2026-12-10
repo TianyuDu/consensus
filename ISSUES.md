@@ -337,3 +337,7 @@ The owner asked that the website's card "It uses your plans" say there is no ext
 ## #82 Show many models in the pictures (planned, 2026-12-10)
 
 The owner wants the pictures to show a wide range of models on one panel, naming Fable, Opus, GPT-6.2-astra, Carbon, Neon and Kimi 3.1 pro, so that visitors see how much the app supports.
+
+## #83 Keep the headline's colours when it is selected (done, 2026-12-10)
+
+On the website, selecting the headline's second line turned it black, because a selection paints the text in a solid colour over the gradient. Selected, the line now keeps its text see-through under a light highlight, so the four colours stay. Not yet seen in a browser.
