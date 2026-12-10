@@ -326,9 +326,9 @@ The owner said to turn on GitHub Pages. It serves the `docs/` folder of `main` a
 
 The owner asked for the two fields on the repository's page to be updated. The description now opens with the new headline, "Ask every model. See what holds up.", followed by one sentence on what the app does, and the website field points at https://tianyudu.github.io/posterior/.
 
-## #80 A better example for the pictures (planned, 2026-12-10)
+## #80 A better example for the pictures (done, 2026-12-10)
 
-The owner finds the GPU training-time example too narrow and the matrix example not applicable enough, and suggested a bubble tea shop, without being sure. Proposed: one everyday question that asks for both a ranking and numbers, so that the panel, the matrix and the estimates pictures all come from the same panel. Retaking the pictures needs a live panel, so it waits for the owner to settle the question.
+The owner found the GPU training-time example too narrow and the matrix example not applicable enough, and suggested a bubble tea shop. One question now serves all three pictures: what matters most when opening a bubble tea shop near a US university campus, and what startup cost, monthly revenue and months to break even to expect. It is the first example under the question box; the GPU example gave way to one about learning languages. The pictures were retaken from one live background panel in a hidden copy, with the account lines hidden. The estimates picture shows the first two groups of quantities, since the whole section runs to eight.
 
 ## #81 Say on the website that there is no extra cost (done, 2026-12-10)
 
