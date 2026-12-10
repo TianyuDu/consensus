@@ -202,9 +202,9 @@ The owner wants finished work committed, pushed and merged into `main` without b
 
 The owner asked for the app's motivation headline. Nothing carries that name: the composer's headline is "Ask the panel", and the README makes the case with "Any single model has blind spots". Nothing changed.
 
-## #49 Furnish the GitHub page and publish it (in progress, 2026-12-09)
+## #49 Furnish the GitHub page and publish it (done, 2026-12-10)
 
-The owner wants the repository's page on GitHub furnished a bit more, then published. The README now opens with the icon, badges and links, shows three pictures retaken in the new look (the panel, the whole matrix and the estimates chart), lists the example questions and says what the alpha download lacks; the About box has topics. Still open: the repository is private on GitHub, so nobody else sees the page until the owner says to make it public.
+The owner wanted the repository's page on GitHub furnished a bit more, then published. The README got a header with the icon, badges and links, pictures of the panel, the whole matrix and the estimates chart, the example questions and a status section; the About box got topics. The page became public with the repository on 2026-12-10 (#75), and it answers without a login at the repository's new address (#73).
 
 ## #50 A minimal view (done, 2026-12-09)
 
