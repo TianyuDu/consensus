@@ -381,3 +381,7 @@ The owner asked whether the app has recommended system requirements, and to writ
 ## #93 What is built but not yet released? (done, 2026-12-11)
 
 The owner asked what has landed since the last release. Since `v0.1.0-alpha.2` (2026-12-10), `changelog/unreleased.md` holds five changes to the app: the Gemini waiting notice (#89), the consensus score with one dissenter (#84), the remembered web search choice (#87), the new example questions (#80) and the new icon (#76). The other commits since the tag touch only the website, the README, the pictures and the record. No code change.
+
+## #94 Publish 0.1.0-alpha.3 (in progress, 2026-12-11)
+
+After #93 the owner said to release what has landed since `v0.1.0-alpha.2`: the five changes in the changelog (#76, #80, #84, #87, #89). The version becomes `0.1.0-alpha.3`, built and smoke-tested on this Mac and published as a GitHub pre-release.
