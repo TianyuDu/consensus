@@ -373,3 +373,7 @@ The owner asked how the app now gathers each CLI's result. In terminal mode it p
 ## #91 Why TypeScript and not Python? (done, 2026-12-10)
 
 The owner asked why the app is written in TypeScript. The record holds no decision on the language: #1 only says it was built as a Mac app with Electron and React. The choice follows from that one: the window is a web page, the terminals in it are xterm.js fed by node-pty, and one language then covers the window, the main process and the types they share. A Python core is possible, but the app would need a bundled interpreter and a second process behind the window. No code change.
+
+## #92 Recommended system requirements on the website (in progress, 2026-12-10)
+
+The owner asked whether the app has recommended system requirements, and to write some and publish them on the website. None were written down beyond a Mac, Node.js 20+ and the agents: no macOS version, memory or disk space. Working out what the app and the agents need, from the build and from a running panel, then adding the requirements to the website and the README.
