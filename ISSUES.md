@@ -377,3 +377,7 @@ The owner asked why the app is written in TypeScript. The record holds no decisi
 ## #92 Recommended system requirements on the website (done, 2026-12-10)
 
 The owner asked whether the app has recommended system requirements, and to write some and publish them on the website; none were written down beyond a Mac, Node.js 20+ and the agents. The website and the README now have a Minimum and Recommended table: Apple Silicon, macOS 13 (13.5 for Kimi Code) with the latest recommended, 8 GB of memory and 16 GB recommended, 1 GB of free space and 3 GB recommended, one agent and two or more from different companies recommended, and an internet connection; the README no longer asks for Node.js, which the download doesn't need. The figures come from the minimum macOS of Electron 45 and of each agent, and from the memory of a running seven-agent panel (1.3 GB in all), and the page was checked in off-screen renders, light and dark, at desktop, tablet and phone widths.
+
+## #93 What is built but not yet released? (done, 2026-12-11)
+
+The owner asked what has landed since the last release. Since `v0.1.0-alpha.2` (2026-12-10), `changelog/unreleased.md` holds five changes to the app: the Gemini waiting notice (#89), the consensus score with one dissenter (#84), the remembered web search choice (#87), the new example questions (#80) and the new icon (#76). The other commits since the tag touch only the website, the README, the pictures and the record. No code change.
