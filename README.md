@@ -83,11 +83,11 @@ The agents, each installed and signed in once in a terminal:
 
 ## Download
 
-An early alpha for Apple Silicon Macs with macOS 13 or later is on the [Releases](https://github.com/TianyuDu/posterior/releases) page: `v0.1.0-alpha.2`, from 2026-12-10. Open the `.dmg` and drag Posterior to Applications.
+An early alpha for Apple Silicon Macs with macOS 13 or later is on the [Releases](https://github.com/TianyuDu/posterior/releases) page: `v0.1.0-alpha.3`, from 2026-12-11. Open the `.dmg` and drag Posterior to Applications.
 
 The app isn't notarised by Apple yet, so macOS blocks it the first time. Try to open it once, then go to **System Settings → Privacy & Security** and click **Open Anyway**. If macOS instead says the app is damaged, run `xattr -dr com.apple.quarantine /Applications/Posterior.app` in Terminal.
 
-If you used the first alpha, when the app was called Consensus: Posterior keeps using the data folder that version made, so your saved panels and settings carry over, and the old app can go to the Trash. [`changelog/0.1.0-alpha.2.md`](changelog/0.1.0-alpha.2.md) lists what has changed since.
+If you used the first alpha, when the app was called Consensus: Posterior keeps using the data folder that version made, so your saved panels and settings carry over, and the old app can go to the Trash. [`changelog/0.1.0-alpha.2.md`](changelog/0.1.0-alpha.2.md) and [`changelog/0.1.0-alpha.3.md`](changelog/0.1.0-alpha.3.md) list what has changed since.
 
 On an Intel Mac, build it from source (below).
 
@@ -202,7 +202,8 @@ Distributing Posterior to others as a product raises further questions (for exam
 
 Posterior is an early alpha.
 
-- [`changelog/0.1.0-alpha.2.md`](changelog/0.1.0-alpha.2.md): what the current download changed since the first alpha.
+- [`changelog/0.1.0-alpha.3.md`](changelog/0.1.0-alpha.3.md): what the current download changed since `v0.1.0-alpha.2`.
+- [`changelog/0.1.0-alpha.2.md`](changelog/0.1.0-alpha.2.md): what `v0.1.0-alpha.2` changed since the first alpha.
 - [`changelog/unreleased.md`](changelog/unreleased.md): what has changed on `main` since the current download.
 - [`ISSUES.md`](ISSUES.md): every request so far with its status, including what is planned.
 - Found a bug, or missing something? [Open an issue](https://github.com/TianyuDu/posterior/issues).
