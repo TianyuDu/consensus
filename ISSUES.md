@@ -382,6 +382,6 @@ The owner asked whether the app has recommended system requirements, and to writ
 
 The owner asked what has landed since the last release. Since `v0.1.0-alpha.2` (2026-12-10), `changelog/unreleased.md` holds five changes to the app: the Gemini waiting notice (#89), the consensus score with one dissenter (#84), the remembered web search choice (#87), the new example questions (#80) and the new icon (#76). The other commits since the tag touch only the website, the README, the pictures and the record. No code change.
 
-## #94 Publish 0.1.0-alpha.3 (in progress, 2026-12-11)
+## #94 Publish 0.1.0-alpha.3 (done, 2026-12-11)
 
-After #93 the owner said to release what has landed since `v0.1.0-alpha.2`: the five changes in the changelog (#76, #80, #84, #87, #89). The version becomes `0.1.0-alpha.3`, built and smoke-tested on this Mac and published as a GitHub pre-release.
+After #93 the owner said to release what has landed since `v0.1.0-alpha.2`: the five changes in the changelog (#76, #80, #84, #87, #89). `Posterior-0.1.0-alpha.3-arm64.dmg` (121 MB, SHA-256 `0dc6eb6ea589b9af402a0609379a41dd14f5529dc3be4571967d316761066c27`) was built on this Mac, smoke-tested from its disk image on a fresh profile, and published as the pre-release "Posterior 0.1.0-alpha.3" with its tag on `2b7e642`; GitHub reports the same size and hash. During the smoke test a check sent to the test copy's main process threw an uncaught error, which put an error dialog on the owner's screen; the copy was closed at once, and the handoff note now says how to write that check so it cannot throw.
