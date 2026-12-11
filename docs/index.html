@@ -243,6 +243,68 @@
       code {
         font: 13px var(--mono);
       }
+      /* The requirements, ruled like a printed table, as the app rules its matrix and the tables in answers:
+         a heavy rule above and below, hairlines between rows. */
+      .specs {
+        width: 100%;
+        table-layout: fixed;
+        border-collapse: collapse;
+        border-top: 1.5px solid var(--text);
+        border-bottom: 1.5px solid var(--text);
+        font-size: 15px;
+      }
+      .specs col.label {
+        width: 8.5em;
+      }
+      .specs th,
+      .specs td {
+        padding: 11px 20px 11px 0;
+        border-bottom: 1px solid var(--rule);
+        text-align: left;
+        vertical-align: top;
+        text-wrap: pretty;
+      }
+      .specs thead > tr > * {
+        padding-top: 9px;
+        padding-bottom: 9px;
+        border-bottom-color: var(--text-3);
+        color: var(--text-3);
+        font-size: 13px;
+        font-weight: 500;
+      }
+      .specs tbody th {
+        color: var(--text);
+        font-weight: 650;
+      }
+      .specs td {
+        color: var(--text-2);
+      }
+      .specs tbody tr:last-child > * {
+        border-bottom: none;
+      }
+      .card + .grid {
+        margin-top: 16px;
+      }
+      .card p + p {
+        margin-top: 10px;
+      }
+      .card p.fine {
+        color: var(--text-3);
+        font-size: 13px;
+      }
+      ul.agents {
+        margin: 10px 0 12px;
+        padding: 0;
+        list-style: none;
+        font-size: 15px;
+      }
+      ul.agents li {
+        padding: 2px 0;
+      }
+      ul.agents code {
+        margin-left: 4px;
+        color: var(--text-3);
+      }
       footer {
         margin-top: 64px;
         padding-top: 20px;
@@ -257,6 +319,34 @@
         }
         header {
           padding-top: 48px;
+        }
+        /* On a phone each requirement becomes a short block, its two values labelled. */
+        .specs,
+        .specs tbody,
+        .specs tr,
+        .specs th,
+        .specs td {
+          display: block;
+        }
+        .specs colgroup,
+        .specs thead {
+          display: none;
+        }
+        .specs tbody tr {
+          padding: 10px 0;
+          border-bottom: 1px solid var(--rule);
+        }
+        .specs tbody tr:last-child {
+          border-bottom: none;
+        }
+        .specs th,
+        .specs td {
+          padding: 2px 0;
+          border-bottom: none;
+        }
+        .specs td[data-label]::before {
+          content: attr(data-label) ': ';
+          color: var(--text-3);
         }
       }
     </style>
@@ -275,7 +365,10 @@
           <a class="button primary" href="https://github.com/TianyuDu/posterior/releases">Download for Mac</a>
           <a class="button" href="https://github.com/TianyuDu/posterior">Source on GitHub</a>
         </div>
-        <p class="note">An early alpha for Apple Silicon Macs. Free and open source, under the MIT licence.</p>
+        <p class="note">
+          An early alpha for Apple Silicon Macs with macOS 13 or later (<a href="#requirements">system requirements</a>).
+          Free and open source, under the MIT licence.
+        </p>
       </header>
 
       <figure class="pane shot">
@@ -361,20 +454,85 @@
         </div>
       </section>
 
-      <section>
-        <h2>What you need</h2>
+      <section id="requirements">
+        <h2>System requirements</h2>
         <div class="pane card">
-          <ul class="plain">
-            <li><strong>A Mac.</strong> The download is for Apple Silicon; on an Intel Mac, build it from source.</li>
-            <li>
-              <strong>At least one agent, installed and signed in once in a terminal:</strong><br />
-              <span class="dot" style="background: #d97757"></span>Claude Code (<code>claude</code>)&emsp;
-              <span class="dot" style="background: #10a37f"></span>Codex (<code>codex</code>)&emsp;
-              <span class="dot" style="background: #8b5cf6"></span>Kimi Code (<code>kimi</code>)&emsp;
-              <span class="dot" style="background: #4c8df6"></span>Gemini, in beta (<code>agy</code>)
-            </li>
-            <li><strong>One extra step the first time.</strong> The app isn't notarised by Apple yet, so macOS blocks its first launch: open it once, then choose Open Anyway in System Settings, under Privacy &amp; Security.</li>
-          </ul>
+          <table class="specs">
+            <colgroup>
+              <col class="label" />
+              <col />
+              <col />
+            </colgroup>
+            <thead>
+              <tr>
+                <td></td>
+                <th scope="col">Minimum</th>
+                <th scope="col">Recommended</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Mac</th>
+                <td colspan="2">Apple Silicon (M1 or later). On an Intel Mac, build the app from source; that hasn't been tested.</td>
+              </tr>
+              <tr>
+                <th scope="row">macOS</th>
+                <td data-label="Minimum">13 Ventura (13.5 for Kimi Code)</td>
+                <td data-label="Recommended">The latest (Posterior is tested on macOS 27)</td>
+              </tr>
+              <tr>
+                <th scope="row">Memory</th>
+                <td data-label="Minimum">8 GB</td>
+                <td data-label="Recommended">16 GB, for large panels alongside your other apps</td>
+              </tr>
+              <tr>
+                <th scope="row">Free space</th>
+                <td data-label="Minimum">1 GB: the app and one agent</td>
+                <td data-label="Recommended">3 GB: all four agents, with room for their updates</td>
+              </tr>
+              <tr>
+                <th scope="row">Screen</th>
+                <td data-label="Minimum">Any Mac screen</td>
+                <td data-label="Recommended">A large or second display, to watch more agents side by side</td>
+              </tr>
+              <tr>
+                <th scope="row">Agents</th>
+                <td data-label="Minimum">One, signed in</td>
+                <td data-label="Recommended">Two or more, from different companies</td>
+              </tr>
+              <tr>
+                <th scope="row">Internet</th>
+                <td colspan="2">Needed: the agents answer from their providers' servers.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="grid">
+          <div class="pane card">
+            <h3>The agents</h3>
+            <p>Install at least one, and sign in to it once in a terminal with a plan of your own:</p>
+            <ul class="agents">
+              <li><span class="dot" style="background: #d97757"></span>Claude Code<code>claude</code></li>
+              <li><span class="dot" style="background: #10a37f"></span>Codex<code>codex</code></li>
+              <li><span class="dot" style="background: #8b5cf6"></span>Kimi Code<code>kimi</code></li>
+              <li><span class="dot" style="background: #4c8df6"></span>Gemini, in beta<code>agy</code></li>
+            </ul>
+            <p class="fine">Last tested with Claude Code 2.1, Codex 0.174, Kimi Code 2.9 and Antigravity CLI 1.5.</p>
+          </div>
+          <div class="pane card">
+            <h3>How much memory a panel uses</h3>
+            <p>
+              The app itself uses 0.4 to 1 GB, most of it to draw the window. Each agent adds 0.1 to 0.4 GB, more as
+              its conversation grows. A panel of seven agents used 1.3 GB in all.
+            </p>
+          </div>
+          <div class="pane card">
+            <h3>One extra step the first time</h3>
+            <p>
+              The app isn't notarised by Apple yet, so macOS blocks its first launch: open it once, then choose Open
+              Anyway in System Settings, under Privacy &amp; Security.
+            </p>
+          </div>
         </div>
       </section>
 

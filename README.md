@@ -55,8 +55,24 @@ Turn **web search** on when the answer depends on recent facts, and choose a **f
 
 ## Requirements
 
-- macOS (Apple Silicon or Intel), Node.js 20+
-- At least one agent CLI, installed and signed in once in a terminal:
+A Mac with Apple Silicon (M1 or later), and an internet connection: the agents answer from their providers' servers. The download is for Apple Silicon only. An Intel Mac can build the app from source (see [Run it](#run-it)), which hasn't been tested.
+
+| | Minimum | Recommended |
+|---|---|---|
+| macOS | 13 Ventura (13.5 for Kimi Code) | the latest; Posterior is tested on macOS 27 |
+| Memory | 8 GB | 16 GB, for large panels alongside your other apps |
+| Free space | 1 GB: the app and one agent | 3 GB: all four agents, with room for their updates |
+| Screen | any Mac screen (the window needs 1000 × 640 points) | a large or second display, to watch more agents side by side |
+| Agents | one, signed in | two or more, from different companies |
+
+Where these figures come from, checked on 2026-12-10:
+
+- **macOS.** Posterior is built on Electron 45, which runs on macOS 13 and later. The agents set their own floors: Claude Code needs macOS 13, Kimi Code 13.5, Antigravity CLI 12 and Codex 11. Posterior is tested on macOS 27; earlier versions aren't checked.
+- **Memory**, as Activity Monitor counts it. The app uses 0.4 to 1 GB, most of it to draw the window, and each agent 0.1 to 0.4 GB, more as its conversation grows. A terminal panel of seven agents, from all four CLIs, used 1.3 GB in all, and no more than 2.2 GB at its peak.
+- **Disk.** The app takes 261 MB (the download is 116 MB), and each agent about 200 to 300 MB. Claude Code keeps its last few versions, about 1 GB in all. A saved panel takes well under 1 MB.
+- **Node.js** isn't needed to use the download. Building from source needs Node.js 22.12 or later, and the Gemini CLI needs Node.js 20 or later.
+
+The agents, each installed and signed in once in a terminal:
 
 | Agent | Command | Status |
 |---|---|---|
@@ -67,7 +83,7 @@ Turn **web search** on when the answer depends on recent facts, and choose a **f
 
 ## Download
 
-An early alpha for Apple Silicon Macs is on the [Releases](https://github.com/TianyuDu/posterior/releases) page: `v0.1.0-alpha.2`, from 2026-12-10. Open the `.dmg` and drag Posterior to Applications.
+An early alpha for Apple Silicon Macs with macOS 13 or later is on the [Releases](https://github.com/TianyuDu/posterior/releases) page: `v0.1.0-alpha.2`, from 2026-12-10. Open the `.dmg` and drag Posterior to Applications.
 
 The app isn't notarised by Apple yet, so macOS blocks it the first time. Try to open it once, then go to **System Settings → Privacy & Security** and click **Open Anyway**. If macOS instead says the app is damaged, run `xattr -dr com.apple.quarantine /Applications/Posterior.app` in Terminal.
 
@@ -76,6 +92,8 @@ If you used the first alpha, when the app was called Consensus: Posterior keeps 
 On an Intel Mac, build it from source (below).
 
 ## Run it
+
+With Node.js 22.12 or later:
 
 ```bash
 npm install
@@ -173,7 +191,7 @@ Distributing Posterior to others as a product raises further questions (for exam
 
 ## Known limitations
 
-- **Terminal mode reads each CLI's session files** (checked with Claude Code 2.1, Codex 0.172 and Kimi Code 2.8). These are internal formats, so a CLI update could break answer collection for that CLI. Background mode uses documented interfaces and is the fallback.
+- **Terminal mode reads each CLI's session files** (last checked on 2026-12-10, with Claude Code 2.1.340, Codex 0.174.0, Kimi Code 2.9.1 and Antigravity CLI 1.5.28). These are internal formats, so a CLI update could break answer collection for that CLI. Background mode uses documented interfaces and is the fallback.
 - **Codex research mode** uses `web_search="cached"`, because some managed (enterprise) policies block live search. On a machine where Codex's code-mode host isn't installed, its web searches time out and Codex answers from knowledge instead. To try live search where your policy allows it, add `-c web_search="live"` under Codex → Extra arguments in Settings.
 - Panels use your subscriptions' usage limits. Research mode and high effort use more.
 - Every model, the administrator included, can make mistakes. Hover a matrix cell, or turn on *Show notes*, to see what each model actually said.
