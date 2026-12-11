@@ -365,3 +365,7 @@ During a live panel the owner asked why both Gemini seats were flagged "Waiting 
 ## #89 Stop flagging a working Gemini as waiting for you (done, 2026-12-10)
 
 After #88 the owner asked for the false alarm to be fixed. `dialogOnScreen` in `terminals.ts` no longer counts agy's footer while it works, "esc to cancel" followed by a gap and its mode and model at the right of the line, unless trust or permission wording is on screen too: agy starts on the question while its trust prompt is still up, and that notice is kept. Checked offline against the screen text from the owner's panel and against the dialogs of the other CLIs; not yet seen in a live panel. At the owner's word their open copy was then rebuilt and relaunched: its last panel had finished, so only that panel's idle terminals were closed.
+
+## #90 How are results gathered from the CLI runs? (done, 2026-12-10)
+
+The owner asked how the app now gathers each CLI's result. In terminal mode it polls each CLI's own session file once a second (`transcripts.ts`) and takes the final text of the latest finished turn; in background mode it parses the CLI's output stream (`agents.ts`). When every seat has ended, the administrator is given the answers under shuffled labels and its JSON is repaired by `normalizeReport()`. No code change.
